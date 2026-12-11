@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechSpeak Studio — Daily Tech English & Creator Coach</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent-sarcasm: #7c3aed;
+      --accent-sarcasm-soft: #f5f3ff;
+      --accent-weekend: #059669;
+      --accent-weekend-soft: #ecfdf5;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Header & Streak Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .brand h1 {
+      font-size: 1.05rem;
+      margin: 0;
+      font-weight: 700;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .stats-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .pill.streak {
+      background: #fff7ed;
+      border-color: #fed7aa;
+      color: #c2410c;
+    }
+    .pill.badge {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+      color: var(--primary);
+    }
+
+    .icon-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .icon-btn:hover { background: #e2e8f0; }
+
+    /* Day Banner */
+    .day-banner {
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid transparent;
+    }
+    .day-banner.presenter {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+      color: #1e3a8a;
+    }
+    .day-banner.sarcasm {
+      background: var(--accent-sarcasm-soft);
+      border-color: #ddd6fe;
+      color: #4c1d95;
+    }
+    .day-banner.revision {
+      background: var(--accent-weekend-soft);
+      border-color: #a7f3d0;
+      color: #064e3b;
+    }
+    .day-banner strong { font-size: 0.95rem; display: block; }
+    .day-banner span { font-size: 0.85rem; opacity: 0.9; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .step-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .phrase-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin: 4px 0 10px;
+      color: var(--text);
+    }
+
+    .meaning-box {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      font-size: 0.96rem;
+    }
+    .tip-box {
+      background: var(--warning-soft);
+      border: 1px solid #fde68a;
+      color: #78350f;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+    }
+
+    /* Audio Examples */
+    .example-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      background: #fcfdff;
+    }
+    .example-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .example-text {
+      font-size: 1.02rem;
+      font-weight: 500;
+      margin: 0 0 10px;
+    }
+    .audio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-soft { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-soft:hover:not(:disabled) { background: #e2e8f0; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #15803d; }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    /* Speaking Studio */
+    .scenario-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 12px 0;
+    }
+    .scenario-box .who {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .phrase-reminder {
+      display: inline-block;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .recorder-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      background: var(--surface-soft);
+      margin-top: 10px;
+    }
+    .recorder-zone.recording {
+      border-color: var(--danger);
+      background: #fef2f2;
+    }
+    .mic-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+      transition: transform 0.15s, background 0.15s;
+    }
+    .mic-btn:hover { transform: scale(1.05); }
+    .mic-btn.recording {
+      background: var(--danger);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+      70% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .playback-bar {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    audio { width: 100%; max-width: 420px; height: 38px; }
+
+    /* Feedback Card */
+    .feedback-card {
+      border: 2px solid #bfdbfe;
+      background: #f8fbff;
+    }
+    .fb-section {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-top: 10px;
+    }
+    .fb-section h4 {
+      margin: 0 0 4px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .fb-section p { margin: 0; font-size: 0.96rem; }
+    .upgrade-quote {
+      font-size: 1.04rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* Modals / Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: white;
+      border-radius: var(--radius);
+      max-width: 520px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+    .modal h3 { margin-top: 0; }
+    .input-group { margin-bottom: 14px; }
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .vault-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--surface-soft);
+    }
+    .vault-item small { color: var(--text-muted); display: block; margin-bottom: 4px; }
+
+    .status-msg {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+    .loader {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #cbd5e1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .revision-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+    .rev-chip {
+      background: #d1fae5;
+      color: #065f46;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🎙️</div>
+      <div>
+        <h1>TechSpeak Studio</h1>
+        <p>1 Phrase a Day • Zero Timers • Creator English</p>
+      </div>
+    </div>
+    <div class="stats-row">
+      <span class="pill streak" id="streakPill">🔥 0 Day Streak</span>
+      <span class="pill badge" id="badgePill">🌱 Rookie</span>
+      <button class="icon-btn" onclick="openModal('vaultModal')">⭐ Vault (<span id="vaultCount">0</span>)</button>
+      <button class="icon-btn" onclick="openModal('settingsModal')">⚙️ API Key</button>
+    </div>
+  </header>
+
+  <!-- Day Mode Banner -->
+  <div class="day-banner presenter" id="dayBanner">
+    <div>
+      <strong id="dayTitle">Loading today's schedule...</strong>
+      <span id="daySubtitle">Checking calendar...</span>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <select id="dayOverride" class="icon-btn" title="Test a different day's vibe" onchange="handleDayOverride()">
+        <option value="auto">📅 Today (Auto)</option>
+        <option value="1">Mon — Engaging Presenter</option>
+        <option value="2">Tue — Clear Tech Explainer</option>
+        <option value="3">Wed — Audience Hooks</option>
+        <option value="4">Thu — Tech Sarcasm & Dry Humor</option>
+        <option value="5">Fri — Silicon Valley Cringe</option>
+        <option value="6">Sat — Weekend Revision</option>
+        <option value="0">Sun — Weekend Revision</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Setup Warning if no API Key -->
+  <div class="card" id="noKeyCard" style="display:none; border-color:#fcd34d; background:#fffbeb;">
+    <h3 style="margin-top:0;">👋 Welcome! One Quick Step to Start</h3>
+    <p style="margin-bottom:12px;">Paste your free <strong>Google AI Studio Gemini API Key</strong> so the app can generate daily phrases, speak with natural Gemini AI voices, and listen to your speech.</p>
+    <button class="btn btn-primary" onclick="openModal('settingsModal')">🔑 Paste Free Gemini API Key</button>
+  </div>
+
+  <!-- Step 1: Today's Phrase -->
+  <section class="card" id="lessonCard">
+    <div class="step-label">
+      <span>Step 1 • Today's Phrase</span>
+      <button class="icon-btn" id="newPhraseBtn" onclick="generateLesson(true)">🔄 Different Phrase</button>
+    </div>
+
+    <div id="lessonLoading" style="padding:24px 0; text-align:center; display:none;">
+      <span class="loader"></span> <span style="margin-left:8px; font-weight:600;">Crafting today's tech English lesson...</span>
+    </div>
+
+    <div id="lessonContent">
+      <div class="phrase-title" id="phraseText">Loading...</div>
+      <div class="revision-chips" id="revisionChips" style="display:none;"></div>
+      <div class="meaning-box" id="meaningText"></div>
+      <div class="tip-box" id="deliveryTip"></div>
+    </div>
+  </section>
+
+  <!-- Step 2: Unlimited Listening Studio -->
+  <section class="card" id="listenCard">
+    <div class="step-label">
+      <span>Step 2 • Unlimited Listening (Gemini AI Voice)</span>
+      <span id="voicePersonaTag" style="font-weight:600; color:var(--text-muted);">Voice: Auto</span>
+    </div>
+    <p style="margin:4px 0 12px; font-size:0.9rem; color:var(--text-muted);">
+      Listen as many times as you like. Notice the pauses (<code>...</code>) and stressed words.
+    </p>
+
+    <div class="example-item">
+      <div class="example-tag">Example 1 • Everyday Conversational</div>
+      <p class="example-text" id="ex1Text">...</p>
+      <div class="audio-controls">
+        <button class="btn btn-primary" id="ex1PlayBtn" onclick="playGeminiTTS(1, 1.0)">🔊 Play Normal (1.0x)</button>
+        <button class="btn btn-soft" id="ex1SlowBtn" onclick="playGeminiTTS(1, 0.8)">🐢 Play Slow (0.8x)</button>
+      </div>
+    </div>
+
+    <div class="example-item">
+      <div class="example-tag">Example 2 • Tech Video / Creator Style</div>
+      <p class="example-text" id="ex2Text">...</p>
+      <div class="audio-controls">
+        <button class="btn btn-primary" id="ex2PlayBtn" onclick="playGeminiTTS(2, 1.0)">🔊 Play Normal (1.0x)</button>
+        <button class="btn btn-soft" id="ex2SlowBtn" onclick="playGeminiTTS(2, 0.8)">🐢 Play Slow (0.8x)</button>
+      </div>
+    </div>
+    <div class="status-msg" id="ttsStatus"></div>
+  </section>
+
+  <!-- Step 3: Speaking & Roleplay Challenge -->
+  <section class="card" id="speakCard">
+    <div class="step-label">
+      <span>Step 3 • Speaking Challenge (Your Turn!)</span>
+      <span>No Timer • Unlimited Tries</span>
+    </div>
+
+    <div class="scenario-box">
+      <div class="who" id="roleplayPersona">AI Co-Host Asks:</div>
+      <div id="roleplayQuestion" style="font-size:1.02rem; font-weight:600; margin-bottom:8px;">...</div>
+      <button class="btn btn-soft" style="padding:6px 11px; font-size:0.82rem;" onclick="playGeminiTTS(3, 1.0)">🔊 Hear Question Out Loud</button>
+    </div>
+
+    <div class="phrase-reminder" id="mustUseBadge">🎯 Your Goal: Include today's phrase in your spoken answer!</div>
+
+    <div class="recorder-zone" id="recorderZone">
+      <button class="mic-btn" id="micBtn" onclick="toggleRecording()" title="Click to start or stop recording">🎤</button>
+      <div id="recStatus" style="margin-top:10px; font-weight:600; font-size:0.95rem;">Tap the mic to speak your answer</div>
+      <div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">You can first practice reading Example 2, or jump straight into answering the question.</div>
+
+      <div class="playback-bar" id="playbackBar" style="display:none;">
+        <audio id="userAudioPlayer" controls></audio>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+          <button class="btn btn-soft" onclick="toggleRecording()">🔁 Record Again</button>
+          <button class="btn btn-success" id="analyzeBtn" onclick="analyzeUserSpeech()">✨ Check My Speech with Gemini</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 4: AI Coach Feedback -->
+  <section class="card feedback-card" id="feedbackCard" style="display:none;">
+    <div class="step-label">
+      <span>Step 4 • Your Friendly AI Coach</span>
+      <span id="phraseCheckStatus" style="font-weight:700;"></span>
+    </div>
+
+    <div class="fb-section">
+      <h4>📝 What Gemini Heard You Say</h4>
+      <p id="fbTranscript" style="font-style:italic; color:var(--text-muted);"></p>
+    </div>
+
+    <div class="fb-section" id="fbPhraseBox">
+      <h4>🎯 Phrase Usage Check</h4>
+      <p id="fbPhraseNote"></p>
+    </div>
+
+    <div class="fb-section">
+      <h4>💡 Gentle Clarity & Grammar Tip</h4>
+      <p id="fbGrammar"></p>
+    </div>
+
+    <div class="fb-section">
+      <h4>🎬 Creator Upgrade (How to say it on YouTube)</h4>
+      <p class="upgrade-quote" id="fbUpgrade"></p>
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-soft" onclick="playUpgradeTTS()">🔊 Hear the Upgrade</button>
+        <button class="btn btn-soft" onclick="saveToVault()">⭐ Save to Video Script Vault</button>
+      </div>
+    </div>
+
+    <div style="margin-top:18px; text-align:center;">
+      <button class="btn btn-success" style="padding:12px 22px; font-size:0.98rem;" id="completeDayBtn" onclick="completeToday()">
+        🎉 Complete Today & Claim +1 Day Streak
+      </button>
+      <div class="status-msg" id="streakSavedMsg"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h3>⚙️ App Settings</h3>
+    <div class="input-group">
+      <label for="apiKeyInput">Google AI Studio API Key (Free Tier)</label>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+      <small style="color:var(--text-muted); display:block; margin-top:4px;">
+        Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>. Saved locally in your browser only.
+      </small>
+    </div>
+    <div class="input-group">
+      <label for="textModelInput">Text & Speech-Listening Model</label>
+      <select id="textModelInput">
+        <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (High Free Quota)</option>
+        <option value="gemini-2.5-flash">gemini-2.5-flash (Fallback)</option>
+      </select>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:18px;">
+      <button class="btn btn-soft" onclick="exportBackup()">💾 Export Backup JSON</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-soft" onclick="closeModal('settingsModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveSettings()">Save & Start</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Script Vault Modal -->
+<div class="modal-backdrop" id="vaultModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0;">⭐ Video Script Vault</h3>
+      <button class="icon-btn" onclick="closeModal('vaultModal')">✕ Close</button>
+    </div>
+    <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0;">Your saved phrases and Creator Upgrades ready for your next YouTube video.</p>
+    <div id="vaultList"></div>
+  </div>
+</div>
+
+<script>
+  // --- STATE & STORAGE ---
+  const STORAGE_KEY = 'techspeak_studio_v1';
+  let state = {
+    apiKey: '',
+    textModel: 'gemini-3.8-flash',
+    streak: 0,
+    lastCompletedDate: null, // YYYY-MM-DD
+    learnedPhrases: [], // { phrase, meaning, date }
+    vault: [], // { phrase, upgrade, date }
+    todayCache: null // { dateKey, dayNum, lesson }
+  };
+
+  let currentLesson = null;
+  let ttsAudioCache = {}; // key: `${idx}` -> AudioBuffer or Blob URL
+  let activeAudioEl = null;
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let recordedBlob = null;
+  let recordedMimeType = 'audio/webm';
+  let isRecording = false;
+  let lastFeedback = null;
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved) state = { ...state, ...saved };
+    } catch (e) { console.warn('Could not load state', e); }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateHeaderUI();
+  }
+
+  function getTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  // --- DAY SCHEDULE & PERSONAS (Option 2A) ---
+  function getActiveDayNum() {
+    const override = document.getElementById('dayOverride').value;
+    if (override !== 'auto') return parseInt(override, 10);
+    return new Date().getDay(); // 0=Sun, 1=Mon ... 6=Sat
+  }
+
+  function getDayConfig(dayNum) {
+    const configs = {
+      1: {
+        dayName: 'Monday',
+        bannerClass: 'presenter',
+        title: '📅 Monday • Engaging Presenter English',
+        subtitle: 'Clear, natural hooks & transitions for videos and tech talks.',
+        themePrompt: 'Everyday engaging English for presenting tech ideas clearly on YouTube or in a talk (e.g., hooks, smooth transitions, explaining a catch or benefit).',
+        voiceName: 'Puck',
+        voiceStyle: 'friendly, upbeat, clear tech YouTuber explaining something exciting to a friend',
+        personaLabel: 'Voice: Puck (Upbeat Presenter)'
+      },
+      2: {
+        dayName: 'Tuesday',
+        bannerClass: 'presenter',
+        title: '📅 Tuesday • Everyday Tech Storytelling',
+        subtitle: 'Connecting everyday phrases with practical tech explanations.',
+        themePrompt: 'Everyday conversational English phrases used by tech creators when comparing gadgets, apps, or features.',
+        voiceName: 'Aoede',
+        voiceStyle: 'warm, engaging, conversational presenter with natural pauses',
+        personaLabel: 'Voice: Aoede (Warm Explainer)'
+      },
+      3: {
+        dayName: 'Wednesday',
+        bannerClass: 'presenter',
+        title: '📅 Wednesday • Audience Engagement & Flow',
+        subtitle: 'Keeping viewers hooked from intro to conclusion.',
+        themePrompt: 'Natural English phrases for keeping an audience engaged, introducing surprising facts, or summarizing a point simply.',
+        voiceName: 'Puck',
+        voiceStyle: 'energetic, approachable, natural presenter pacing',
+        personaLabel: 'Voice: Puck (Engaging Host)'
+      },
+      4: {
+        dayName: 'Thursday',
+        bannerClass: 'sarcasm',
+        title: '📅 Thursday • Tech Sarcasm & Dry Humor',
+        subtitle: 'Deadpan developer wit and relatable tech frustration.',
+        themePrompt: 'Entertaining dry sarcasm and relatable humor used in tech, coding, or gadget reviews (lighthearted, witty, everyday-accessible).',
+        voiceName: 'Fenrir',
+        voiceStyle: 'dry, deadpan, slightly sarcastic senior engineer with comedic pauses before punchlines',
+        personaLabel: 'Voice: Fenrir (Dry Sarcasm)'
+      },
+      5: {
+        dayName: 'Friday',
+        bannerClass: 'sarcasm',
+        title: '📅 Friday • Silicon Valley Cringe & Buzzwords',
+        subtitle: 'Playful parody of over-hyped startup & AI buzzwords.',
+        themePrompt: 'Funny, slightly cringe Silicon Valley startup or AI hype phrases used ironically for entertainment and humor.',
+        voiceName: 'Charon',
+        voiceStyle: 'over-dramatic yet ironic tech founder poking fun at startup hype, expressive pauses',
+        personaLabel: 'Voice: Charon (Startup Parody)'
+      },
+      6: {
+        dayName: 'Saturday',
+        bannerClass: 'revision',
+        title: '📅 Saturday • Zero-Stress Weekend Revision',
+        subtitle: 'Practicing the phrases you learned this week in a fun mini-scene.',
+        themePrompt: 'Weekend revision combining the user\'s recently learned phrases in a natural, fun tech scenario.',
+        voiceName: 'Kore',
+        voiceStyle: 'encouraging, relaxed, friendly coach',
+        personaLabel: 'Voice: Kore (Revision Coach)'
+      },
+      0: {
+        dayName: 'Sunday',
+        bannerClass: 'revision',
+        title: '📅 Sunday • Zero-Stress Weekend Revision',
+        subtitle: 'Locking in your weekly phrases before a fresh Monday.',
+        themePrompt: 'Weekend revision combining the user\'s recently learned phrases in a natural, fun tech scenario.',
+        voiceName: 'Kore',
+        voiceStyle: 'encouraging, relaxed, friendly coach',
+        personaLabel: 'Voice: Kore (Revision Coach)'
+      }
+    };
+    return configs[dayNum] || configs[1];
+  }
+
+  // --- STREAK & BADGES ---
+  function checkStreakContinuity() {
+    if (!state.lastCompletedDate) return;
+    const last = new Date(state.lastCompletedDate + 'T00:00:00');
+    const now = new Date(getTodayStr() + 'T00:00:00');
+    const diffDays = Math.round((now - last) / (1000 * 60 * 60 * 24));
+    // Grace buffer: allow up to 3 days gap so missing Sat/Sun doesn't punish Mon-Fri consistency
+    if (diffDays > 3) {
+      state.streak = 0;
+      saveState();
+    }
+  }
+
+  function getBadgeTitle(streak) {
+    if (streak >= 30) return '🏆 Keynote Legend';
+    if (streak >= 14) return '🚀 Viral Tech Creator';
+    if (streak >= 7) return '🎬 Tech YouTuber';
+    if (streak >= 3) return '⚡ Consistent Builder';
+    return '🌱 Rookie';
+  }
+
+  function updateHeaderUI() {
+    document.getElementById('streakPill').textContent = `🔥 ${state.streak} Day Streak`;
+    document.getElementById('badgePill').textContent = getBadgeTitle(state.streak);
+    document.getElementById('vaultCount').textContent = state.vault.length;
+
+    const today = getTodayStr();
+    const btn = document.getElementById('completeDayBtn');
+    if (state.lastCompletedDate === today) {
+      btn.textContent = '✅ Today Completed! (+1 Streak Claimed)';
+      btn.disabled = true;
+    } else {
+      btn.textContent = '🎉 Complete Today & Claim +1 Day Streak';
+      btn.disabled = false;
+    }
+  }
+
+  // --- GEMINI API HELPERS ---
+  async function callGeminiJSON(promptText, audioPart = null) {
+    const model = state.textModel || 'gemini-3.8-flash';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+
+    const parts = [{ text: promptText }];
+    if (audioPart) parts.push(audioPart);
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.8
+        }
+      })
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Gemini API Error (${res.status}): ${errText}`);
+    }
+    const data = await res.json();
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    return JSON.parse(rawText);
+  }
+
+  // --- LESSON GENERATION ---
+  async function generateLesson(forceNew = false) {
+    if (!state.apiKey) {
+      document.getElementById('noKeyCard').style.display = 'block';
+      return;
+    }
+    document.getElementById('noKeyCard').style.display = 'none';
+
+    const dayNum = getActiveDayNum();
+    const cfg = getDayConfig(dayNum);
+    const todayStr = getTodayStr();
+    const cacheKey = `${todayStr}_day${dayNum}`;
+
+    // Update Banner
+    const banner = document.getElementById('dayBanner');
+    banner.className = `day-banner ${cfg.bannerClass}`;
+    document.getElementById('dayTitle').textContent = cfg.title;
+    document.getElementById('daySubtitle').textContent = cfg.subtitle;
+    document.getElementById('voicePersonaTag').textContent = cfg.personaLabel;
+
+    if (!forceNew && state.todayCache && state.todayCache.cacheKey === cacheKey) {
+      renderLesson(state.todayCache.lesson, dayNum);
+      return;
+    }
+
+    document.getElementById('lessonLoading').style.display = 'block';
+    document.getElementById('lessonContent').style.opacity = '0.4';
+    document.getElementById('feedbackCard').style.display = 'none';
+    ttsAudioCache = {};
+
+    const isWeekend = (dayNum === 0 || dayNum === 6);
+    const recentPhrases = state.learnedPhrases.slice(-5).map(p => p.phrase);
+    const allPast = state.learnedPhrases.map(p => p.phrase).join(', ');
+
+    let prompt = '';
+    if (isWeekend && recentPhrases.length >= 2) {
+      prompt = `You are a friendly, beginner-focused English speaking coach for a tech content creator.
+Today is ${cfg.dayName} (Weekend Revision).
+The user recently learned these phrases: ${JSON.stringify(recentPhrases)}.
+Create a fun revision activity that combines 2 or 3 of those phrases together.
+Return ONLY valid JSON with this exact structure:
+{
+  "phrase": "Weekend Combo: ${recentPhrases.slice(0, 3).join(' + ')}",
+  "revisionList": ${JSON.stringify(recentPhrases)},
+  "simpleMeaning": "A short, beginner-friendly reminder of how these phrases work together in a video or conversation.",
+  "deliveryTip": "One simple tip on pacing, pausing (...), and vocal energy.",
+  "example1": "A short, natural everyday sentence using one or two of the phrases, with '...' where the speaker should pause.",
+  "example2": "An entertaining tech YouTuber sentence using the phrases, with '...' for comedic or dramatic pauses.",
+  "roleplayPersona": "AI Podcast Co-Host Asks:",
+  "roleplayQuestion": "A fun tech question prompting the user to reply using at least one of their weekly phrases.",
+  "targetPhrasesForCheck": ${JSON.stringify(recentPhrases)}
+}`;
+    } else {
+      prompt = `You are a friendly, beginner-focused English speaking coach for a tech content creator who makes entertaining videos with humor, sarcasm, and everyday English.
+Today is ${cfg.dayName}. Theme: ${cfg.themePrompt}
+Difficulty: Beginner-friendly (use simple, clear English explanations; avoid overly obscure words).
+Do NOT repeat any of these previously learned phrases: [${allPast}].
+
+Teach ONE super useful spoken English phrase that fits today's theme.
+Return ONLY valid JSON with this exact structure:
+{
+  "phrase": "The exact phrase (e.g., Here's the catch...)",
+  "revisionList": [],
+  "simpleMeaning": "2 short sentences in very simple English explaining what it means and when a creator uses it.",
+  "deliveryTip": "1 practical acting tip: which word to say louder/stronger and where to pause (...) for natural rhythm or humor.",
+  "example1": "A short everyday English example sentence using the phrase, including '...' for natural pauses.",
+  "example2": "A punchy, entertaining tech-related example sentence (for a video/review) using the phrase, including '...' for pauses.",
+  "roleplayPersona": "AI Tech Co-Host Asks:",
+  "roleplayQuestion": "A short, engaging question (1-2 sentences) that naturally invites the user to answer out loud using today's phrase.",
+  "targetPhrasesForCheck": ["The exact core phrase"]
+}`;
+    }
+
+    try {
+      const lesson = await callGeminiJSON(prompt);
+      currentLesson = lesson;
+      state.todayCache = { cacheKey, lesson };
+      saveState();
+      renderLesson(lesson, dayNum);
+    } catch (err) {
+      alert('Could not load lesson: ' + err.message);
+    } finally {
+      document.getElementById('lessonLoading').style.display = 'none';
+      document.getElementById('lessonContent').style.opacity = '1';
+    }
+  }
+
+  function renderLesson(lesson, dayNum) {
+    currentLesson = lesson;
+    document.getElementById('phraseText').textContent = lesson.phrase;
+    document.getElementById('meaningText').innerHTML = `<strong>What it means:</strong> ${escapeHtml(lesson.simpleMeaning)}`;
+    document.getElementById('deliveryTip').innerHTML = `<strong>🎭 How to say it naturally:</strong> ${escapeHtml(lesson.deliveryTip)}`;
+
+    const chipsEl = document.getElementById('revisionChips');
+    if (lesson.revisionList && lesson.revisionList.length > 0) {
+      chipsEl.style.display = 'flex';
+      chipsEl.innerHTML = lesson.revisionList.map(p => `<span class="rev-chip">✓ ${escapeHtml(p)}</span>`).join('');
+    } else {
+      chipsEl.style.display = 'none';
+    }
+
+    document.getElementById('ex1Text').textContent = `"${lesson.example1}"`;
+    document.getElementById('ex2Text').textContent = `"${lesson.example2}"`;
+    document.getElementById('roleplayPersona').textContent = lesson.roleplayPersona || 'AI Co-Host Asks:';
+    document.getElementById('roleplayQuestion').textContent = `"${lesson.roleplayQuestion}"`;
+
+    const targetLabel = (lesson.targetPhrasesForCheck || [lesson.phrase]).join(' / ');
+    document.getElementById('mustUseBadge').textContent = `🎯 Speaking Goal: Use "${targetLabel}" in your spoken reply!`;
+  }
+
+  // --- GEMINI NATIVE TTS (With Auto-Persona & Browser Fallback) ---
+  async function playGeminiTTS(slotIndex, rate = 1.0, customText = null) {
+    if (!currentLesson) return;
+    const textMap = {
+      1: currentLesson.example1,
+      2: currentLesson.example2,
+      3: currentLesson.roleplayQuestion
+    };
+    const textToSpeak = customText || textMap[slotIndex];
+    if (!textToSpeak) return;
+
+    const statusEl = document.getElementById('ttsStatus');
+    const cacheKey = customText ? 'upgrade' : `slot_${slotIndex}`;
+
+    // Stop any currently playing audio
+    if (activeAudioEl) {
+      activeAudioEl.pause();
+      activeAudioEl = null;
+    }
+
+    if (ttsAudioCache[cacheKey]) {
+      playAudioUrl(ttsAudioCache[cacheKey], rate);
+      return;
+    }
+
+    const dayNum = getActiveDayNum();
+    const cfg = getDayConfig(dayNum);
+    statusEl.innerHTML = `<span class="loader"></span> Generating natural Gemini voice (${cfg.voiceName})...`;
+
+    try {
+      // Uses Gemini Native TTS endpoint with style prompt
+      const ttsModel = 'gemini-3.8-flash-tts';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+
+      const promptWithDirection = `Speak in a ${cfg.voiceStyle} tone. Respect ellipses (...) as natural dramatic pauses:\n\n"${textToSpeak}"`;
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptWithDirection }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: cfg.voiceName }
+              }
+            }
+          }
+        })
+      });
+
+      if (!res.ok) throw new Error('TTS API limit or model unavailable');
+      const data = await res.json();
+      const inlineData = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData;
+      if (!inlineData) throw new Error('No audio returned');
+
+      const audioUrl = base64AudioToBlobUrl(inlineData.data, inlineData.mimeType || 'audio/wav');
+      ttsAudioCache[cacheKey] = audioUrl;
+      statusEl.textContent = '';
+      playAudioUrl(audioUrl, rate);
+    } catch (err) {
+      console.warn('Falling back to browser voice:', err);
+      statusEl.textContent = 'Using quick browser voice backup (Gemini TTS busy/offline).';
+      speakBrowserFallback(textToSpeak, rate);
+    }
+  }
+
+  function playUpgradeTTS() {
+    if (lastFeedback && lastFeedback.creatorUpgrade) {
+      playGeminiTTS(0, 1.0, lastFeedback.creatorUpgrade);
+    }
+  }
+
+  function playAudioUrl(url, rate) {
+    const audio = new Audio(url);
+    audio.playbackRate = rate;
+    activeAudioEl = audio;
+    audio.play();
+  }
+
+  // Converts raw PCM (audio/l16 or audio/pcm) or WAV base64 into playable WAV Blob URL
+  function base64AudioToBlobUrl(base64, mimeType) {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+    // If already WAV/MP3/OGG, wrap directly
+    if (mimeType.includes('wav') || mimeType.includes('mp3') || mimeType.includes('ogg')) {
+      return URL.createObjectURL(new Blob([bytes], { type: mimeType }));
+    }
+
+    // Otherwise wrap 24kHz 16-bit mono PCM in a 44-byte RIFF WAV header
+    const sampleRate = 24000;
+    const wavBuffer = new ArrayBuffer(44 + bytes.length);
+    const view = new DataView(wavBuffer);
+    const writeStr = (offset, str) => {
+      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+    };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + bytes.length, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, bytes.length, true);
+    new Uint8Array(wavBuffer, 44).set(bytes);
+
+    return URL.createObjectURL(new Blob([wavBuffer], { type: 'audio/wav' }));
+  }
+
+  function speakBrowserFallback(text, rate) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text.replace(/\.\.\./g, ', '));
+    utter.lang = 'en-US';
+    utter.rate = rate;
+    window.speechSynthesis.speak(utter);
+  }
+
+  // --- DIRECT AUDIO RECORDING (Option 1B) ---
+  async function toggleRecording() {
+    const micBtn = document.getElementById('micBtn');
+    const zone = document.getElementById('recorderZone');
+    const status = document.getElementById('recStatus');
+
+    if (!isRecording) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const preferredTypes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+        recordedMimeType = preferredTypes.find(t => MediaRecorder.isTypeSupported(t)) || '';
+
+        mediaRecorder = recordedMimeType ? new MediaRecorder(stream, { mimeType: recordedMimeType }) : new MediaRecorder(stream);
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const actualMime = mediaRecorder.mimeType || recordedMimeType || 'audio/webm';
+          recordedMimeType = actualMime.split(';')[0];
+          recordedBlob = new Blob(audioChunks, { type: recordedMimeType });
+          const url = URL.createObjectURL(recordedBlob);
+          document.getElementById('userAudioPlayer').src = url;
+          document.getElementById('playbackBar').style.display = 'flex';
+          status.textContent = '✅ Recorded! Listen to yourself or send to Gemini.';
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        micBtn.classList.add('recording');
+        micBtn.textContent = '⏹️';
+        zone.classList.add('recording');
+        status.textContent = '🔴 Listening... Speak naturally, then tap Stop.';
+        document.getElementById('playbackBar').style.display = 'none';
+      } catch (err) {
+        alert('Microphone access error: ' + err.message + '\nMake sure you opened this page over HTTPS (GitHub Pages) or localhost and clicked Allow.');
+      }
+    } else {
+      mediaRecorder.stop();
+      isRecording = false;
+      micBtn.classList.remove('recording');
+      micBtn.textContent = '🎤';
+      zone.classList.remove('recording');
+    }
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  // --- SEND DIRECT AUDIO TO GEMINI FOR FEEDBACK ---
+  async function analyzeUserSpeech() {
+    if (!recordedBlob || !currentLesson) return;
+    const btn = document.getElementById('analyzeBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loader"></span> Listening & Coaching...';
+
+    try {
+      const base64Audio = await blobToBase64(recordedBlob);
+      const targetList = currentLesson.targetPhrasesForCheck || [currentLesson.phrase];
+
+      const coachPrompt = `You are a warm, supportive, beginner-friendly English speaking coach for a tech content creator.
+Listen carefully to the user's attached audio recording.
+Context:
+- AI Question asked to user: "${currentLesson.roleplayQuestion}"
+- Target phrase(s) the user was asked to include: ${JSON.stringify(targetList)}
+
+Analyze the user's spoken audio and return ONLY valid JSON with this exact structure:
+{
+  "transcript": "Exact words the user spoke in the audio",
+  "usedTargetPhrase": true or false (did they include the target phrase or a very close natural variation of it?),
+  "phraseFeedback": "If true, praise how they used it! If false, kindly encourage them and show a quick example of how to slip '${targetList[0]}' into what they just said.",
+  "grammarAndClarity": "1-2 simple, beginner-friendly suggestions on pronunciation, pacing, or grammar based on what you heard. If they sounded great, say so!",
+  "creatorUpgrade": "Rewrite what the user was trying to say into a super natural, punchy, entertaining YouTube-ready line that includes '${targetList[0]}' and uses '...' for good pauses."
+}`;
+
+      const fb = await callGeminiJSON(coachPrompt, {
+        inlineData: {
+          mimeType: recordedMimeType,
+          data: base64Audio
+        }
+      });
+
+      lastFeedback = fb;
+      renderFeedback(fb);
+    } catch (err) {
+      alert('Speech check failed: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '✨ Check My Speech with Gemini';
+    }
+  }
+
+  function renderFeedback(fb) {
+    const card = document.getElementById('feedbackCard');
+    card.style.display = 'block';
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    const statusBadge = document.getElementById('phraseCheckStatus');
+    const phraseBox = document.getElementById('fbPhraseBox');
+    if (fb.usedTargetPhrase) {
+      statusBadge.textContent = '✅ Target Phrase Used!';
+      statusBadge.style.color = 'var(--success)';
+      phraseBox.style.borderColor = '#86efac';
+      phraseBox.style.background = 'var(--success-soft)';
+    } else {
+      statusBadge.textContent = '⚠️ Missing Today\'s Phrase';
+      statusBadge.style.color = 'var(--warning)';
+      phraseBox.style.borderColor = '#fcd34d';
+      phraseBox.style.background = 'var(--warning-soft)';
+    }
+
+    document.getElementById('fbTranscript').textContent = `"${fb.transcript}"`;
+    document.getElementById('fbPhraseNote').textContent = fb.phraseFeedback;
+    document.getElementById('fbGrammar').textContent = fb.grammarAndClarity;
+    document.getElementById('fbUpgrade').textContent = `"${fb.creatorUpgrade}"`;
+    document.getElementById('streakSavedMsg').textContent = '';
+  }
+
+  // --- COMPLETE DAY, STREAK & VAULT ---
+  function completeToday() {
+    const today = getTodayStr();
+    if (state.lastCompletedDate !== today) {
+      state.streak += 1;
+      state.lastCompletedDate = today;
+
+      if (currentLesson && !currentLesson.phrase.startsWith('Weekend Combo:')) {
+        const exists = state.learnedPhrases.some(p => p.phrase === currentLesson.phrase);
+        if (!exists) {
+          state.learnedPhrases.push({
+            phrase: currentLesson.phrase,
+            meaning: currentLesson.simpleMeaning,
+            date: today
+          });
+        }
+      }
+      saveState();
+      document.getElementById('streakSavedMsg').textContent = `🔥 Awesome! Streak is now ${state.streak} days. Phrase saved for weekend revision!`;
+    }
+  }
+
+  function saveToVault() {
+    if (!currentLesson || !lastFeedback) return;
+    state.vault.unshift({
+      phrase: currentLesson.phrase,
+      upgrade: lastFeedback.creatorUpgrade,
+      date: getTodayStr()
+    });
+    saveState();
+    alert('⭐ Saved to your Video Script Vault!');
+  }
+
+  function renderVault() {
+    const listEl = document.getElementById('vaultList');
+    if (state.vault.length === 0) {
+      listEl.innerHTML = '<p style="color:var(--text-muted);">No saved lines yet. Complete a speaking check and click "Save to Video Script Vault"!</p>';
+      return;
+    }
+    listEl.innerHTML = state.vault.map((item, i) => `
+      <div class="vault-item">
+        <small>${escapeHtml(item.date)} • Phrase: <strong>${escapeHtml(item.phrase)}</strong></small>
+        <div style="font-weight:600; color:var(--primary);">"${escapeHtml(item.upgrade)}"</div>
+      </div>
+    `).join('');
+  }
+
+  // --- SETTINGS & MODALS ---
+  function openModal(id) {
+    if (id === 'settingsModal') {
+      document.getElementById('apiKeyInput').value = state.apiKey || '';
+      document.getElementById('textModelInput').value = state.textModel || 'gemini-3.8-flash';
+    }
+    if (id === 'vaultModal') renderVault();
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function saveSettings() {
+    state.apiKey = document.getElementById('apiKeyInput').value.trim();
+    state.textModel = document.getElementById('textModelInput').value;
+    saveState();
+    closeModal('settingsModal');
+    generateLesson(false);
+  }
+
+  function handleDayOverride() {
+    generateLesson(false);
+  }
+
+  function exportBackup() {
+    const exportObj = { ...state, apiKey: '***HIDDEN***' };
+    const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `techspeak-backup-${getTodayStr()}.json`;
+    a.click();
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // --- BOOT ---
+  loadState();
+  checkStreakContinuity();
+  updateHeaderUI();
+  generateLesson(false);
+</script>
+</body>
+</html>
