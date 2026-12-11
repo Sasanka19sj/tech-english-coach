@@ -44,7 +44,6 @@
       padding: 20px 16px;
     }
 
-    /* Header & Streak Bar */
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -59,11 +58,7 @@
       margin-bottom: 18px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
       width: 38px;
       height: 38px;
@@ -75,24 +70,10 @@
       font-size: 20px;
       font-weight: 700;
     }
-    .brand h1 {
-      font-size: 1.05rem;
-      margin: 0;
-      font-weight: 700;
-    }
-    .brand p {
-      margin: 0;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
+    .brand h1 { font-size: 1.05rem; margin: 0; font-weight: 700; }
+    .brand p { margin: 0; font-size: 0.8rem; color: var(--text-muted); }
 
-    .stats-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    .stats-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill {
       display: inline-flex;
       align-items: center;
@@ -104,16 +85,8 @@
       border: 1px solid var(--border);
       background: var(--surface-soft);
     }
-    .pill.streak {
-      background: #fff7ed;
-      border-color: #fed7aa;
-      color: #c2410c;
-    }
-    .pill.badge {
-      background: var(--primary-soft);
-      border-color: #bfdbfe;
-      color: var(--primary);
-    }
+    .pill.streak { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
+    .pill.badge { background: var(--primary-soft); border-color: #bfdbfe; color: var(--primary); }
 
     .icon-btn {
       background: var(--surface-soft);
@@ -131,7 +104,6 @@
     }
     .icon-btn:hover { background: #e2e8f0; }
 
-    /* Day Banner */
     .day-banner {
       border-radius: var(--radius);
       padding: 14px 18px;
@@ -143,25 +115,12 @@
       gap: 10px;
       border: 1px solid transparent;
     }
-    .day-banner.presenter {
-      background: var(--primary-soft);
-      border-color: #bfdbfe;
-      color: #1e3a8a;
-    }
-    .day-banner.sarcasm {
-      background: var(--accent-sarcasm-soft);
-      border-color: #ddd6fe;
-      color: #4c1d95;
-    }
-    .day-banner.revision {
-      background: var(--accent-weekend-soft);
-      border-color: #a7f3d0;
-      color: #064e3b;
-    }
+    .day-banner.presenter { background: var(--primary-soft); border-color: #bfdbfe; color: #1e3a8a; }
+    .day-banner.sarcasm { background: var(--accent-sarcasm-soft); border-color: #ddd6fe; color: #4c1d95; }
+    .day-banner.revision { background: var(--accent-weekend-soft); border-color: #a7f3d0; color: #064e3b; }
     .day-banner strong { font-size: 0.95rem; display: block; }
     .day-banner span { font-size: 0.85rem; opacity: 0.9; }
 
-    /* Cards */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -184,49 +143,13 @@
       gap: 8px;
     }
 
-    .phrase-title {
-      font-size: 1.65rem;
-      font-weight: 800;
-      margin: 4px 0 10px;
-      color: var(--text);
-    }
+    .phrase-title { font-size: 1.65rem; font-weight: 800; margin: 4px 0 10px; color: var(--text); }
+    .meaning-box { background: var(--surface-soft); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; font-size: 0.96rem; }
+    .tip-box { background: var(--warning-soft); border: 1px solid #fde68a; color: #78350f; border-radius: 12px; padding: 12px 16px; font-size: 0.9rem; }
 
-    .meaning-box {
-      background: var(--surface-soft);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      font-size: 0.96rem;
-    }
-    .tip-box {
-      background: var(--warning-soft);
-      border: 1px solid #fde68a;
-      color: #78350f;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 0.9rem;
-    }
-
-    /* Audio Examples */
-    .example-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-top: 12px;
-      background: #fcfdff;
-    }
-    .example-tag {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-    .example-text {
-      font-size: 1.05rem;
-      font-weight: 500;
-      margin: 0 0 6px;
-    }
+    .example-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-top: 12px; background: #fcfdff; }
+    .example-tag { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+    .example-text { font-size: 1.05rem; font-weight: 500; margin: 0 0 6px; }
     .syllable-hint {
       font-size: 0.84rem;
       color: var(--primary);
@@ -236,12 +159,7 @@
       margin-bottom: 10px;
       display: inline-block;
     }
-    .audio-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .audio-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .btn {
       border: none;
@@ -263,7 +181,6 @@
     .btn-success { background: var(--success); color: #fff; }
     .btn-success:hover:not(:disabled) { background: #15803d; }
 
-    /* Speaking Studio */
     .scenario-box {
       background: var(--primary-soft);
       border-left: 4px solid var(--primary);
@@ -271,13 +188,7 @@
       padding: 14px 16px;
       margin: 12px 0;
     }
-    .scenario-box .who {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--primary);
-      margin-bottom: 4px;
-    }
+    .scenario-box .who { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--primary); margin-bottom: 4px; }
     .phrase-reminder {
       display: inline-block;
       background: #fef3c7;
@@ -298,10 +209,7 @@
       background: var(--surface-soft);
       margin-top: 10px;
     }
-    .recorder-zone.recording {
-      border-color: var(--danger);
-      background: #fef2f2;
-    }
+    .recorder-zone.recording { border-color: var(--danger); background: #fef2f2; }
     .mic-btn {
       width: 68px;
       height: 68px;
@@ -315,52 +223,22 @@
       transition: transform 0.15s, background 0.15s;
     }
     .mic-btn:hover { transform: scale(1.05); }
-    .mic-btn.recording {
-      background: var(--danger);
-      animation: pulse 1.2s infinite;
-    }
+    .mic-btn.recording { background: var(--danger); animation: pulse 1.2s infinite; }
     @keyframes pulse {
       0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
       70% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
       100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
 
-    .playback-bar {
-      margin-top: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
+    .playback-bar { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     audio { width: 100%; max-width: 420px; height: 38px; }
 
-    /* Feedback Card */
-    .feedback-card {
-      border: 2px solid #bfdbfe;
-      background: #f8fbff;
-    }
-    .fb-section {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 15px;
-      margin-top: 10px;
-    }
-    .fb-section h4 {
-      margin: 0 0 4px;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
+    .feedback-card { border: 2px solid #bfdbfe; background: #f8fbff; }
+    .fb-section { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; margin-top: 10px; }
+    .fb-section h4 { margin: 0 0 4px; font-size: 0.88rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
     .fb-section p { margin: 0; font-size: 0.96rem; }
-    .upgrade-quote {
-      font-size: 1.04rem;
-      font-weight: 600;
-      color: var(--primary);
-    }
+    .upgrade-quote { font-size: 1.04rem; font-weight: 600; color: var(--primary); }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -376,19 +254,14 @@
       border-radius: var(--radius);
       max-width: 520px;
       width: 100%;
-      max-height: 85vh;
+      max-height: 88vh;
       overflow-y: auto;
       padding: 22px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
     }
     .modal h3 { margin-top: 0; }
     .input-group { margin-bottom: 14px; }
-    .input-group label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
+    .input-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
     .input-group input, .input-group select {
       width: 100%;
       padding: 10px 12px;
@@ -397,19 +270,19 @@
       font-size: 0.95rem;
     }
 
-    .vault-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-      background: var(--surface-soft);
-    }
+    .vault-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--surface-soft); }
     .vault-item small { color: var(--text-muted); display: block; margin-bottom: 4px; }
 
-    .status-msg {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 8px;
+    .status-msg { font-size: 0.85rem; color: var(--text-muted); margin-top: 8px; }
+    .error-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      display: none;
     }
     .loader {
       display: inline-block;
@@ -423,20 +296,8 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .revision-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 8px 0 12px;
-    }
-    .rev-chip {
-      background: #d1fae5;
-      color: #065f46;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
+    .revision-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+    .rev-chip { background: #d1fae5; color: #065f46; padding: 5px 11px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -458,6 +319,9 @@
       <button class="icon-btn" onclick="openModal('settingsModal')">⚙️ Voice & API</button>
     </div>
   </header>
+
+  <!-- API Error Box -->
+  <div class="error-banner" id="apiErrorBanner"></div>
 
   <!-- Day Mode Banner -->
   <div class="day-banner presenter" id="dayBanner">
@@ -508,11 +372,13 @@
   <!-- Step 2: Unlimited Listening Studio -->
   <section class="card" id="listenCard">
     <div class="step-label">
-      <span>Step 2 • Unlimited Listening (Clear Gemini Voice)</span>
-      <select id="quickClaritySelect" class="icon-btn" onchange="changeClarityQuick()" title="Choose how clearly the AI speaks">
-        <option value="beginner_clear">🎯 Extra-Clear Beginner Accent</option>
-        <option value="natural_creator">🎬 Natural YouTuber Pace</option>
-        <option value="british_clear">🇬🇧 Clear British English</option>
+      <span>Step 2 • Unlimited Listening (Gemini Voice)</span>
+      <select id="quickVoiceSelect" class="icon-btn" onchange="changeVoiceQuick()" title="Pick speaker voice">
+        <option value="auto">🎙️ Voice: Auto-Clear</option>
+        <option value="Aoede">👩 Aoede (Warm & Clear)</option>
+        <option value="Puck">👨 Puck (Friendly Male)</option>
+        <option value="Kore">👩 Kore (Calm & Easy)</option>
+        <option value="Zephyr">🧑 Zephyr (Articulate)</option>
       </select>
     </div>
     <p style="margin:4px 0 12px; font-size:0.9rem; color:var(--text-muted);">
@@ -627,14 +493,10 @@
       <small style="color:var(--text-muted); display:block; margin-top:4px;">
         Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>. Saved locally in your browser only.
       </small>
-    </div>
-    <div class="input-group">
-      <label for="clarityModeInput">Voice Accent & Enunciation Style</label>
-      <select id="clarityModeInput">
-        <option value="beginner_clear">🎯 Extra-Clear Beginner Accent (Neutral US, Crisp Words)</option>
-        <option value="natural_creator">🎬 Natural YouTuber Pace (Conversational US)</option>
-        <option value="british_clear">🇬🇧 Clear British English (Neutral UK, Crisp Words)</option>
-      </select>
+      <div style="margin-top:8px;">
+        <button class="btn btn-soft" type="button" onclick="testApiConnection()">🔌 Test API Key Connection</button>
+        <div id="apiTestResult" class="status-msg" style="font-weight:600;"></div>
+      </div>
     </div>
     <div class="input-group">
       <label for="preferredVoiceInput">Preferred Speaker Voice</label>
@@ -647,7 +509,7 @@
       </select>
     </div>
     <div class="input-group">
-      <label for="textModelInput">Text & Speech-Listening Model</label>
+      <label for="textModelInput">Primary Text & Speech-Listening Model</label>
       <select id="textModelInput">
         <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
         <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (High Free Quota)</option>
@@ -682,7 +544,6 @@
   let state = {
     apiKey: '',
     textModel: 'gemini-3.8-flash',
-    clarityMode: 'beginner_clear',
     preferredVoice: 'auto',
     streak: 0,
     lastCompletedDate: null,
@@ -705,6 +566,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (saved) state = { ...state, ...saved };
+      if (!state.textModel) state.textModel = 'gemini-3.8-flash';
     } catch (e) { console.warn('Could not load state', e); }
   }
 
@@ -718,7 +580,17 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  // --- DAY SCHEDULE & CLEAR VOICES ---
+  function showApiError(msg) {
+    const el = document.getElementById('apiErrorBanner');
+    if (!msg) {
+      el.style.display = 'none';
+      return;
+    }
+    el.style.display = 'block';
+    el.innerHTML = `<strong>⚠️ API Connection Notice:</strong> ${escapeHtml(msg)}`;
+  }
+
+  // --- DAY SCHEDULE & VOICES ---
   function getActiveDayNum() {
     const override = document.getElementById('dayOverride').value;
     if (override !== 'auto') return parseInt(override, 10);
@@ -734,7 +606,7 @@
         subtitle: 'Clear, natural hooks & transitions for videos and tech talks.',
         themePrompt: 'Everyday engaging English for presenting tech ideas clearly on YouTube or in a talk (e.g., hooks, smooth transitions, explaining a catch or benefit).',
         voiceName: 'Puck',
-        voiceStyle: 'friendly, upbeat, clear tech YouTuber'
+        ttsStyle: 'friendly, clear, upbeat'
       },
       2: {
         dayName: 'Tuesday',
@@ -743,7 +615,7 @@
         subtitle: 'Connecting everyday phrases with practical tech explanations.',
         themePrompt: 'Everyday conversational English phrases used by tech creators when comparing gadgets, apps, or features.',
         voiceName: 'Aoede',
-        voiceStyle: 'warm, engaging, conversational presenter'
+        ttsStyle: 'warm, clear, conversational'
       },
       3: {
         dayName: 'Wednesday',
@@ -752,7 +624,7 @@
         subtitle: 'Keeping viewers hooked from intro to conclusion.',
         themePrompt: 'Natural English phrases for keeping an audience engaged, introducing surprising facts, or summarizing a point simply.',
         voiceName: 'Puck',
-        voiceStyle: 'approachable, clear presenter'
+        ttsStyle: 'clear, engaging'
       },
       4: {
         dayName: 'Thursday',
@@ -761,7 +633,7 @@
         subtitle: 'Deadpan developer wit and relatable tech frustration.',
         themePrompt: 'Entertaining dry sarcasm and relatable humor used in tech, coding, or gadget reviews (lighthearted, witty, everyday-accessible).',
         voiceName: 'Aoede',
-        voiceStyle: 'dry, playful, slightly sarcastic tech reviewer who still speaks very clearly'
+        ttsStyle: 'dry humor, clear'
       },
       5: {
         dayName: 'Friday',
@@ -770,7 +642,7 @@
         subtitle: 'Playful parody of over-hyped startup & AI buzzwords.',
         themePrompt: 'Funny, slightly cringe Silicon Valley startup or AI hype phrases used ironically for entertainment and humor.',
         voiceName: 'Puck',
-        voiceStyle: 'playful tech creator poking fun at startup hype while speaking clearly'
+        ttsStyle: 'playful, clear'
       },
       6: {
         dayName: 'Saturday',
@@ -779,7 +651,7 @@
         subtitle: 'Practicing the phrases you learned this week in a fun mini-scene.',
         themePrompt: 'Weekend revision combining the user\'s recently learned phrases in a natural, fun tech scenario.',
         voiceName: 'Kore',
-        voiceStyle: 'encouraging, relaxed, friendly coach'
+        ttsStyle: 'calm, friendly, clear'
       },
       0: {
         dayName: 'Sunday',
@@ -788,28 +660,17 @@
         subtitle: 'Locking in your weekly phrases before a fresh Monday.',
         themePrompt: 'Weekend revision combining the user\'s recently learned phrases in a natural, fun tech scenario.',
         voiceName: 'Kore',
-        voiceStyle: 'encouraging, relaxed, friendly coach'
+        ttsStyle: 'calm, friendly, clear'
       }
     };
     return configs[dayNum] || configs[1];
   }
 
-  function getClarityDirection() {
-    const mode = state.clarityMode || 'beginner_clear';
-    if (mode === 'beginner_clear') {
-      return 'Read ONLY the user text out loud. Speak with a neutral, crystal-clear General American English accent for an English learner. Enunciate every word distinctly without rushing, and pause at ellipses (...). Never read these instructions.';
-    }
-    if (mode === 'british_clear') {
-      return 'Read ONLY the user text out loud. Speak with a neutral, crystal-clear Received Pronunciation British English accent for an English learner. Enunciate every word distinctly without rushing, and pause at ellipses (...). Never read these instructions.';
-    }
-    return 'Read ONLY the user text out loud. Speak with a clear General American English accent at a natural YouTube creator pace, pausing at ellipses (...). Never read these instructions.';
-  }
-
-  function changeClarityQuick() {
-    state.clarityMode = document.getElementById('quickClaritySelect').value;
+  function changeVoiceQuick() {
+    state.preferredVoice = document.getElementById('quickVoiceSelect').value;
     ttsAudioCache = {};
     saveState();
-    document.getElementById('ttsStatus').textContent = 'Accent clarity updated! Tap Play to hear the new voice setting.';
+    document.getElementById('ttsStatus').textContent = 'Speaker voice updated! Tap Play to listen.';
   }
 
   // --- STREAK & BADGES ---
@@ -836,7 +697,7 @@
     document.getElementById('streakPill').textContent = `🔥 ${state.streak} Day Streak`;
     document.getElementById('badgePill').textContent = getBadgeTitle(state.streak);
     document.getElementById('vaultCount').textContent = state.vault.length;
-    document.getElementById('quickClaritySelect').value = state.clarityMode || 'beginner_clear';
+    document.getElementById('quickVoiceSelect').value = state.preferredVoice || 'auto';
 
     const today = getTodayStr();
     const btn = document.getElementById('completeDayBtn');
@@ -849,33 +710,84 @@
     }
   }
 
-  // --- GEMINI API HELPERS ---
-  async function callGeminiJSON(promptText, audioPart = null) {
-    const model = state.textModel || 'gemini-3.8-flash';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
-
-    const parts = [{ text: promptText }];
-    if (audioPart) parts.push(audioPart);
-
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          temperature: 0.8
-        }
-      })
-    });
-
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`Gemini API Error (${res.status}): ${errText}`);
+  // --- TEST API CONNECTION ---
+  async function testApiConnection() {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    const resEl = document.getElementById('apiTestResult');
+    if (!key) {
+      resEl.style.color = 'var(--danger)';
+      resEl.textContent = 'Please paste your API key first.';
+      return;
     }
-    const data = await res.json();
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-    return JSON.parse(rawText);
+    resEl.style.color = 'var(--text-muted)';
+    resEl.innerHTML = '<span class="loader"></span> Testing connection to Google AI...';
+
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error?.message || `HTTP ${res.status}`);
+      }
+      const modelCount = (data.models || []).length;
+      resEl.style.color = 'var(--success)';
+      resEl.textContent = `✅ Connected! Your API key is active (${modelCount} Gemini models accessible). Click "Save & Start".`;
+    } catch (err) {
+      resEl.style.color = 'var(--danger)';
+      resEl.textContent = `❌ Connection failed: ${err.message}`;
+    }
+  }
+
+  // --- GEMINI API HELPERS WITH AUTOMATIC MODEL FALLBACK ---
+  async function callGeminiJSON(promptText, audioPart = null) {
+    const candidates = Array.from(new Set([
+      state.textModel || 'gemini-3.8-flash',
+      'gemini-3.8-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-2.5-flash'
+    ]));
+
+    let lastError = null;
+    for (const model of candidates) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+        const parts = [{ text: promptText }];
+        if (audioPart) parts.push(audioPart);
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.8
+            }
+          })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          const errMsg = errData.error?.message || `HTTP ${res.status}`;
+          if (res.status === 404 || res.status === 503) {
+            lastError = new Error(`${model}: ${errMsg}`);
+            continue;
+          }
+          throw new Error(errMsg);
+        }
+
+        const data = await res.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        showApiError(null);
+        return JSON.parse(rawText);
+      } catch (err) {
+        lastError = err;
+        if (!String(err.message).includes('404') && !String(err.message).includes('not found')) {
+          break;
+        }
+      }
+    }
+    throw lastError || new Error('Could not reach Gemini API.');
   }
 
   // --- LESSON GENERATION ---
@@ -960,7 +872,7 @@ Return ONLY valid JSON with this exact structure:
       saveState();
       renderLesson(lesson, dayNum);
     } catch (err) {
-      alert('Could not load lesson: ' + err.message);
+      showApiError(err.message + ' — Click "⚙️ Voice & API" at the top right to test or update your API key.');
     } finally {
       document.getElementById('lessonLoading').style.display = 'none';
       document.getElementById('lessonContent').style.opacity = '1';
@@ -1006,7 +918,7 @@ Return ONLY valid JSON with this exact structure:
     document.getElementById('mustUseBadge').textContent = `🎯 Speaking Goal: Use "${targetLabel}" in your spoken reply!`;
   }
 
-  // --- GEMINI NATIVE TTS (Instructions strictly separated into systemInstruction) ---
+  // --- GEMINI 3.8 NATIVE TTS (Exact v1beta schema + diagnostic error display) ---
   async function playGeminiTTS(slotIndex, rate = 1.0, customText = null) {
     if (!currentLesson) return;
     const textMap = {
@@ -1033,51 +945,68 @@ Return ONLY valid JSON with this exact structure:
     const dayNum = getActiveDayNum();
     const cfg = getDayConfig(dayNum);
     const chosenVoice = (state.preferredVoice && state.preferredVoice !== 'auto') ? state.preferredVoice : cfg.voiceName;
-    const clarityInstruction = getClarityDirection();
 
-    statusEl.innerHTML = `<span class="loader"></span> Generating clear Gemini voice (${chosenVoice})...`;
+    statusEl.innerHTML = `<span class="loader"></span> Generating Gemini AI voice (${chosenVoice})...`;
 
-    try {
-      const ttsModel = 'gemini-3.8-flash-tts';
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+    const ttsModels = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
+    let lastErr = null;
 
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{
-              text: `${clarityInstruction} Adopt a ${cfg.voiceStyle} tone. Output ONLY the spoken audio of the exact text provided by the user—do not add or read any extra words.`
-            }]
-          },
-          contents: [{
-            parts: [{ text: textToSpeak }]
-          }],
-          generationConfig: {
-            responseModalities: ['AUDIO'],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: chosenVoice }
+    for (const ttsModel of ttsModels) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+
+        // Official Gemini 3.8 TTS generateContent schema: speech_metadata on part + speech_config.voice_config.voice
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: textToSpeak,
+                speech_metadata: {
+                  style: cfg.ttsStyle
+                }
+              }]
+            }],
+            generationConfig: {
+              response_modalities: ['AUDIO'],
+              speech_config: {
+                voice_config: {
+                  voice: chosenVoice
+                }
               }
             }
-          }
-        })
-      });
+          })
+        });
 
-      if (!res.ok) throw new Error('TTS API limit or model unavailable');
-      const data = await res.json();
-      const inlineData = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData;
-      if (!inlineData) throw new Error('No audio returned');
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          lastErr = new Error(`${ttsModel}: ${errJson.error?.message || 'HTTP ' + res.status}`);
+          continue;
+        }
 
-      const audioUrl = base64AudioToBlobUrl(inlineData.data, inlineData.mimeType || 'audio/wav');
-      ttsAudioCache[cacheKey] = audioUrl;
-      statusEl.textContent = '';
-      playAudioUrl(audioUrl, rate);
-    } catch (err) {
-      console.warn('Falling back to browser voice:', err);
-      statusEl.textContent = 'Using quick browser voice backup (Gemini TTS busy/offline).';
-      speakBrowserFallback(textToSpeak, rate);
+        const data = await res.json();
+        const inlineData = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData;
+        if (!inlineData) {
+          lastErr = new Error(`${ttsModel}: No audio returned`);
+          continue;
+        }
+
+        const audioUrl = base64AudioToBlobUrl(inlineData.data, inlineData.mimeType || 'audio/wav');
+        ttsAudioCache[cacheKey] = audioUrl;
+        statusEl.style.color = 'var(--success)';
+        statusEl.textContent = `✅ Playing Gemini AI voice (${chosenVoice} • ${ttsModel})`;
+        playAudioUrl(audioUrl, rate);
+        return;
+      } catch (err) {
+        lastErr = err;
+      }
     }
+
+    console.warn('Gemini TTS error:', lastErr);
+    statusEl.style.color = 'var(--danger)';
+    statusEl.textContent = `⚠️ Gemini TTS error (${lastErr?.message || 'Unknown'}). Playing browser backup voice.`;
+    speakBrowserFallback(textToSpeak, rate);
   }
 
   function playUpgradeTTS(rate = 1.0) {
@@ -1229,7 +1158,7 @@ Analyze the user's spoken audio and return ONLY valid JSON with this exact struc
       lastFeedback = fb;
       renderFeedback(fb);
     } catch (err) {
-      alert('Speech check failed: ' + err.message);
+      showApiError('Speech check failed: ' + err.message);
     } finally {
       btn.disabled = false;
       btn.innerHTML = '✨ Check My Speech with Gemini';
@@ -1313,9 +1242,9 @@ Analyze the user's spoken audio and return ONLY valid JSON with this exact struc
   function openModal(id) {
     if (id === 'settingsModal') {
       document.getElementById('apiKeyInput').value = state.apiKey || '';
-      document.getElementById('clarityModeInput').value = state.clarityMode || 'beginner_clear';
       document.getElementById('preferredVoiceInput').value = state.preferredVoice || 'auto';
       document.getElementById('textModelInput').value = state.textModel || 'gemini-3.8-flash';
+      document.getElementById('apiTestResult').textContent = '';
     }
     if (id === 'vaultModal') renderVault();
     document.getElementById(id).classList.add('open');
@@ -1327,7 +1256,6 @@ Analyze the user's spoken audio and return ONLY valid JSON with this exact struc
 
   function saveSettings() {
     state.apiKey = document.getElementById('apiKeyInput').value.trim();
-    state.clarityMode = document.getElementById('clarityModeInput').value;
     state.preferredVoice = document.getElementById('preferredVoiceInput').value;
     state.textModel = document.getElementById('textModelInput').value;
     ttsAudioCache = {};
