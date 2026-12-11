@@ -180,6 +180,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .phrase-title {
@@ -221,9 +223,18 @@
       margin-bottom: 4px;
     }
     .example-text {
-      font-size: 1.02rem;
+      font-size: 1.05rem;
       font-weight: 500;
-      margin: 0 0 10px;
+      margin: 0 0 6px;
+    }
+    .syllable-hint {
+      font-size: 0.84rem;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 5px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: inline-block;
     }
     .audio-controls {
       display: flex;
@@ -235,8 +246,8 @@
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 9px 15px;
-      font-size: 0.88rem;
+      padding: 9px 14px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -251,7 +262,6 @@
     .btn-soft:hover:not(:disabled) { background: #e2e8f0; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-success:hover:not(:disabled) { background: #15803d; }
-    .btn-danger { background: var(--danger); color: #fff; }
 
     /* Speaking Studio */
     .scenario-box {
@@ -350,7 +360,7 @@
       color: var(--primary);
     }
 
-    /* Modals / Drawers */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -445,7 +455,7 @@
       <span class="pill streak" id="streakPill">🔥 0 Day Streak</span>
       <span class="pill badge" id="badgePill">🌱 Rookie</span>
       <button class="icon-btn" onclick="openModal('vaultModal')">⭐ Vault (<span id="vaultCount">0</span>)</button>
-      <button class="icon-btn" onclick="openModal('settingsModal')">⚙️ API Key</button>
+      <button class="icon-btn" onclick="openModal('settingsModal')">⚙️ Voice & API</button>
     </div>
   </header>
 
@@ -472,7 +482,7 @@
   <!-- Setup Warning if no API Key -->
   <div class="card" id="noKeyCard" style="display:none; border-color:#fcd34d; background:#fffbeb;">
     <h3 style="margin-top:0;">👋 Welcome! One Quick Step to Start</h3>
-    <p style="margin-bottom:12px;">Paste your free <strong>Google AI Studio Gemini API Key</strong> so the app can generate daily phrases, speak with natural Gemini AI voices, and listen to your speech.</p>
+    <p style="margin-bottom:12px;">Paste your free <strong>Google AI Studio Gemini API Key</strong> so the app can generate daily phrases, speak with crystal-clear Gemini AI voices, and listen to your speech.</p>
     <button class="btn btn-primary" onclick="openModal('settingsModal')">🔑 Paste Free Gemini API Key</button>
   </div>
 
@@ -498,28 +508,36 @@
   <!-- Step 2: Unlimited Listening Studio -->
   <section class="card" id="listenCard">
     <div class="step-label">
-      <span>Step 2 • Unlimited Listening (Gemini AI Voice)</span>
-      <span id="voicePersonaTag" style="font-weight:600; color:var(--text-muted);">Voice: Auto</span>
+      <span>Step 2 • Unlimited Listening (Clear Gemini Voice)</span>
+      <select id="quickClaritySelect" class="icon-btn" onchange="changeClarityQuick()" title="Choose how clearly the AI speaks">
+        <option value="beginner_clear">🎯 Extra-Clear Beginner Accent</option>
+        <option value="natural_creator">🎬 Natural YouTuber Pace</option>
+        <option value="british_clear">🇬🇧 Clear British English</option>
+      </select>
     </div>
     <p style="margin:4px 0 12px; font-size:0.9rem; color:var(--text-muted);">
-      Listen as many times as you like. Notice the pauses (<code>...</code>) and stressed words.
+      Tap <strong>Slow (0.8x)</strong> or <strong>Ultra-Slow (0.65x)</strong> anytime a word sounds fast.
     </p>
 
     <div class="example-item">
       <div class="example-tag">Example 1 • Everyday Conversational</div>
       <p class="example-text" id="ex1Text">...</p>
+      <div class="syllable-hint" id="ex1Breakdown" style="display:none;"></div>
       <div class="audio-controls">
-        <button class="btn btn-primary" id="ex1PlayBtn" onclick="playGeminiTTS(1, 1.0)">🔊 Play Normal (1.0x)</button>
-        <button class="btn btn-soft" id="ex1SlowBtn" onclick="playGeminiTTS(1, 0.8)">🐢 Play Slow (0.8x)</button>
+        <button class="btn btn-primary" onclick="playGeminiTTS(1, 1.0)">🔊 Normal (1.0x)</button>
+        <button class="btn btn-soft" onclick="playGeminiTTS(1, 0.8)">🐢 Slow (0.8x)</button>
+        <button class="btn btn-soft" onclick="playGeminiTTS(1, 0.65)">🐌 Ultra-Slow (0.65x)</button>
       </div>
     </div>
 
     <div class="example-item">
       <div class="example-tag">Example 2 • Tech Video / Creator Style</div>
       <p class="example-text" id="ex2Text">...</p>
+      <div class="syllable-hint" id="ex2Breakdown" style="display:none;"></div>
       <div class="audio-controls">
-        <button class="btn btn-primary" id="ex2PlayBtn" onclick="playGeminiTTS(2, 1.0)">🔊 Play Normal (1.0x)</button>
-        <button class="btn btn-soft" id="ex2SlowBtn" onclick="playGeminiTTS(2, 0.8)">🐢 Play Slow (0.8x)</button>
+        <button class="btn btn-primary" onclick="playGeminiTTS(2, 1.0)">🔊 Normal (1.0x)</button>
+        <button class="btn btn-soft" onclick="playGeminiTTS(2, 0.8)">🐢 Slow (0.8x)</button>
+        <button class="btn btn-soft" onclick="playGeminiTTS(2, 0.65)">🐌 Ultra-Slow (0.65x)</button>
       </div>
     </div>
     <div class="status-msg" id="ttsStatus"></div>
@@ -535,7 +553,10 @@
     <div class="scenario-box">
       <div class="who" id="roleplayPersona">AI Co-Host Asks:</div>
       <div id="roleplayQuestion" style="font-size:1.02rem; font-weight:600; margin-bottom:8px;">...</div>
-      <button class="btn btn-soft" style="padding:6px 11px; font-size:0.82rem;" onclick="playGeminiTTS(3, 1.0)">🔊 Hear Question Out Loud</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-soft" style="padding:6px 11px; font-size:0.82rem;" onclick="playGeminiTTS(3, 1.0)">🔊 Hear Question (1.0x)</button>
+        <button class="btn btn-soft" style="padding:6px 11px; font-size:0.82rem;" onclick="playGeminiTTS(3, 0.75)">🐢 Hear Slowly (0.75x)</button>
+      </div>
     </div>
 
     <div class="phrase-reminder" id="mustUseBadge">🎯 Your Goal: Include today's phrase in your spoken answer!</div>
@@ -581,7 +602,8 @@
       <h4>🎬 Creator Upgrade (How to say it on YouTube)</h4>
       <p class="upgrade-quote" id="fbUpgrade"></p>
       <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-soft" onclick="playUpgradeTTS()">🔊 Hear the Upgrade</button>
+        <button class="btn btn-soft" onclick="playUpgradeTTS(1.0)">🔊 Hear Upgrade (1.0x)</button>
+        <button class="btn btn-soft" onclick="playUpgradeTTS(0.75)">🐢 Hear Slowly (0.75x)</button>
         <button class="btn btn-soft" onclick="saveToVault()">⭐ Save to Video Script Vault</button>
       </div>
     </div>
@@ -598,13 +620,31 @@
 <!-- Settings Modal -->
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
-    <h3>⚙️ App Settings</h3>
+    <h3>⚙️ Voice, Accent & API Settings</h3>
     <div class="input-group">
       <label for="apiKeyInput">Google AI Studio API Key (Free Tier)</label>
       <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
       <small style="color:var(--text-muted); display:block; margin-top:4px;">
         Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>. Saved locally in your browser only.
       </small>
+    </div>
+    <div class="input-group">
+      <label for="clarityModeInput">Voice Accent & Enunciation Style</label>
+      <select id="clarityModeInput">
+        <option value="beginner_clear">🎯 Extra-Clear Beginner Accent (Neutral US, Crisp Words)</option>
+        <option value="natural_creator">🎬 Natural YouTuber Pace (Conversational US)</option>
+        <option value="british_clear">🇬🇧 Clear British English (Neutral UK, Crisp Words)</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label for="preferredVoiceInput">Preferred Speaker Voice</label>
+      <select id="preferredVoiceInput">
+        <option value="auto">Auto-Pick Clearest Voice for Today</option>
+        <option value="Aoede">Aoede (Very Clear, Warm Female)</option>
+        <option value="Puck">Puck (Clear, Friendly Male)</option>
+        <option value="Kore">Kore (Calm, Easy-to-Follow Female)</option>
+        <option value="Zephyr">Zephyr (Bright, Articulate Neutral)</option>
+      </select>
     </div>
     <div class="input-group">
       <label for="textModelInput">Text & Speech-Listening Model</label>
@@ -642,15 +682,17 @@
   let state = {
     apiKey: '',
     textModel: 'gemini-3.8-flash',
+    clarityMode: 'beginner_clear',
+    preferredVoice: 'auto',
     streak: 0,
-    lastCompletedDate: null, // YYYY-MM-DD
-    learnedPhrases: [], // { phrase, meaning, date }
-    vault: [], // { phrase, upgrade, date }
-    todayCache: null // { dateKey, dayNum, lesson }
+    lastCompletedDate: null,
+    learnedPhrases: [],
+    vault: [],
+    todayCache: null
   };
 
   let currentLesson = null;
-  let ttsAudioCache = {}; // key: `${idx}` -> AudioBuffer or Blob URL
+  let ttsAudioCache = {};
   let activeAudioEl = null;
   let mediaRecorder = null;
   let audioChunks = [];
@@ -676,11 +718,11 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  // --- DAY SCHEDULE & PERSONAS (Option 2A) ---
+  // --- DAY SCHEDULE & CLEAR VOICES ---
   function getActiveDayNum() {
     const override = document.getElementById('dayOverride').value;
     if (override !== 'auto') return parseInt(override, 10);
-    return new Date().getDay(); // 0=Sun, 1=Mon ... 6=Sat
+    return new Date().getDay();
   }
 
   function getDayConfig(dayNum) {
@@ -692,8 +734,7 @@
         subtitle: 'Clear, natural hooks & transitions for videos and tech talks.',
         themePrompt: 'Everyday engaging English for presenting tech ideas clearly on YouTube or in a talk (e.g., hooks, smooth transitions, explaining a catch or benefit).',
         voiceName: 'Puck',
-        voiceStyle: 'friendly, upbeat, clear tech YouTuber explaining something exciting to a friend',
-        personaLabel: 'Voice: Puck (Upbeat Presenter)'
+        voiceStyle: 'friendly, upbeat, clear tech YouTuber'
       },
       2: {
         dayName: 'Tuesday',
@@ -702,8 +743,7 @@
         subtitle: 'Connecting everyday phrases with practical tech explanations.',
         themePrompt: 'Everyday conversational English phrases used by tech creators when comparing gadgets, apps, or features.',
         voiceName: 'Aoede',
-        voiceStyle: 'warm, engaging, conversational presenter with natural pauses',
-        personaLabel: 'Voice: Aoede (Warm Explainer)'
+        voiceStyle: 'warm, engaging, conversational presenter'
       },
       3: {
         dayName: 'Wednesday',
@@ -712,8 +752,7 @@
         subtitle: 'Keeping viewers hooked from intro to conclusion.',
         themePrompt: 'Natural English phrases for keeping an audience engaged, introducing surprising facts, or summarizing a point simply.',
         voiceName: 'Puck',
-        voiceStyle: 'energetic, approachable, natural presenter pacing',
-        personaLabel: 'Voice: Puck (Engaging Host)'
+        voiceStyle: 'approachable, clear presenter'
       },
       4: {
         dayName: 'Thursday',
@@ -721,9 +760,8 @@
         title: '📅 Thursday • Tech Sarcasm & Dry Humor',
         subtitle: 'Deadpan developer wit and relatable tech frustration.',
         themePrompt: 'Entertaining dry sarcasm and relatable humor used in tech, coding, or gadget reviews (lighthearted, witty, everyday-accessible).',
-        voiceName: 'Fenrir',
-        voiceStyle: 'dry, deadpan, slightly sarcastic senior engineer with comedic pauses before punchlines',
-        personaLabel: 'Voice: Fenrir (Dry Sarcasm)'
+        voiceName: 'Aoede',
+        voiceStyle: 'dry, playful, slightly sarcastic tech reviewer who still speaks very clearly'
       },
       5: {
         dayName: 'Friday',
@@ -731,9 +769,8 @@
         title: '📅 Friday • Silicon Valley Cringe & Buzzwords',
         subtitle: 'Playful parody of over-hyped startup & AI buzzwords.',
         themePrompt: 'Funny, slightly cringe Silicon Valley startup or AI hype phrases used ironically for entertainment and humor.',
-        voiceName: 'Charon',
-        voiceStyle: 'over-dramatic yet ironic tech founder poking fun at startup hype, expressive pauses',
-        personaLabel: 'Voice: Charon (Startup Parody)'
+        voiceName: 'Puck',
+        voiceStyle: 'playful tech creator poking fun at startup hype while speaking clearly'
       },
       6: {
         dayName: 'Saturday',
@@ -742,8 +779,7 @@
         subtitle: 'Practicing the phrases you learned this week in a fun mini-scene.',
         themePrompt: 'Weekend revision combining the user\'s recently learned phrases in a natural, fun tech scenario.',
         voiceName: 'Kore',
-        voiceStyle: 'encouraging, relaxed, friendly coach',
-        personaLabel: 'Voice: Kore (Revision Coach)'
+        voiceStyle: 'encouraging, relaxed, friendly coach'
       },
       0: {
         dayName: 'Sunday',
@@ -752,11 +788,28 @@
         subtitle: 'Locking in your weekly phrases before a fresh Monday.',
         themePrompt: 'Weekend revision combining the user\'s recently learned phrases in a natural, fun tech scenario.',
         voiceName: 'Kore',
-        voiceStyle: 'encouraging, relaxed, friendly coach',
-        personaLabel: 'Voice: Kore (Revision Coach)'
+        voiceStyle: 'encouraging, relaxed, friendly coach'
       }
     };
     return configs[dayNum] || configs[1];
+  }
+
+  function getClarityDirection() {
+    const mode = state.clarityMode || 'beginner_clear';
+    if (mode === 'beginner_clear') {
+      return 'Speak with a neutral, crystal-clear General American English accent for an English learner. Enunciate every word distinctly, do NOT slur or rush words together, keep a calm moderate pace, and pause clearly at ellipses (...).';
+    }
+    if (mode === 'british_clear') {
+      return 'Speak with a neutral, crystal-clear Received Pronunciation British English accent for an English learner. Enunciate every word distinctly without rushing, and pause clearly at ellipses (...).';
+    }
+    return 'Speak with a clear General American English accent at a natural YouTube creator pace, pausing at ellipses (...).';
+  }
+
+  function changeClarityQuick() {
+    state.clarityMode = document.getElementById('quickClaritySelect').value;
+    ttsAudioCache = {}; // Clear cached audio so next play uses the new accent/clarity
+    saveState();
+    document.getElementById('ttsStatus').textContent = 'Accent clarity updated! Tap Play to hear the new voice setting.';
   }
 
   // --- STREAK & BADGES ---
@@ -765,7 +818,6 @@
     const last = new Date(state.lastCompletedDate + 'T00:00:00');
     const now = new Date(getTodayStr() + 'T00:00:00');
     const diffDays = Math.round((now - last) / (1000 * 60 * 60 * 24));
-    // Grace buffer: allow up to 3 days gap so missing Sat/Sun doesn't punish Mon-Fri consistency
     if (diffDays > 3) {
       state.streak = 0;
       saveState();
@@ -784,6 +836,7 @@
     document.getElementById('streakPill').textContent = `🔥 ${state.streak} Day Streak`;
     document.getElementById('badgePill').textContent = getBadgeTitle(state.streak);
     document.getElementById('vaultCount').textContent = state.vault.length;
+    document.getElementById('quickClaritySelect').value = state.clarityMode || 'beginner_clear';
 
     const today = getTodayStr();
     const btn = document.getElementById('completeDayBtn');
@@ -838,12 +891,10 @@
     const todayStr = getTodayStr();
     const cacheKey = `${todayStr}_day${dayNum}`;
 
-    // Update Banner
     const banner = document.getElementById('dayBanner');
     banner.className = `day-banner ${cfg.bannerClass}`;
     document.getElementById('dayTitle').textContent = cfg.title;
     document.getElementById('daySubtitle').textContent = cfg.subtitle;
-    document.getElementById('voicePersonaTag').textContent = cfg.personaLabel;
 
     if (!forceNew && state.todayCache && state.todayCache.cacheKey === cacheKey) {
       renderLesson(state.todayCache.lesson, dayNum);
@@ -871,16 +922,18 @@ Return ONLY valid JSON with this exact structure:
   "revisionList": ${JSON.stringify(recentPhrases)},
   "simpleMeaning": "A short, beginner-friendly reminder of how these phrases work together in a video or conversation.",
   "deliveryTip": "One simple tip on pacing, pausing (...), and vocal energy.",
-  "example1": "A short, natural everyday sentence using one or two of the phrases, with '...' where the speaker should pause.",
+  "example1": "A short, clear everyday sentence using one or two of the phrases, with '...' where the speaker should pause.",
+  "example1Pronunciation": "Simple syllable breakdown of any tricky word in example 1 (or empty string if all words are simple)",
   "example2": "An entertaining tech YouTuber sentence using the phrases, with '...' for comedic or dramatic pauses.",
+  "example2Pronunciation": "Simple syllable breakdown of any tricky word in example 2",
   "roleplayPersona": "AI Podcast Co-Host Asks:",
-  "roleplayQuestion": "A fun tech question prompting the user to reply using at least one of their weekly phrases.",
+  "roleplayQuestion": "A short, clear tech question prompting the user to reply using at least one of their weekly phrases.",
   "targetPhrasesForCheck": ${JSON.stringify(recentPhrases)}
 }`;
     } else {
       prompt = `You are a friendly, beginner-focused English speaking coach for a tech content creator who makes entertaining videos with humor, sarcasm, and everyday English.
 Today is ${cfg.dayName}. Theme: ${cfg.themePrompt}
-Difficulty: Beginner-friendly (use simple, clear English explanations; avoid overly obscure words).
+Difficulty: Beginner-friendly (use simple, clear everyday words; avoid rare tongue-twisters so the user can easily understand the audio).
 Do NOT repeat any of these previously learned phrases: [${allPast}].
 
 Teach ONE super useful spoken English phrase that fits today's theme.
@@ -891,9 +944,11 @@ Return ONLY valid JSON with this exact structure:
   "simpleMeaning": "2 short sentences in very simple English explaining what it means and when a creator uses it.",
   "deliveryTip": "1 practical acting tip: which word to say louder/stronger and where to pause (...) for natural rhythm or humor.",
   "example1": "A short everyday English example sentence using the phrase, including '...' for natural pauses.",
+  "example1Pronunciation": "Simple syllable breakdown of 1-2 tricky words in example 1 (e.g., 'in-cred-i-ble = in-KRED-uh-bul'), or empty string if simple.",
   "example2": "A punchy, entertaining tech-related example sentence (for a video/review) using the phrase, including '...' for pauses.",
+  "example2Pronunciation": "Simple syllable breakdown of 1-2 tricky words in example 2 (e.g., 'al-go-rithm = AL-guh-ri-thum').",
   "roleplayPersona": "AI Tech Co-Host Asks:",
-  "roleplayQuestion": "A short, engaging question (1-2 sentences) that naturally invites the user to answer out loud using today's phrase.",
+  "roleplayQuestion": "A short, clear question (1-2 sentences) that naturally invites the user to answer out loud using today's phrase.",
   "targetPhrasesForCheck": ["The exact core phrase"]
 }`;
     }
@@ -927,7 +982,23 @@ Return ONLY valid JSON with this exact structure:
     }
 
     document.getElementById('ex1Text').textContent = `"${lesson.example1}"`;
+    const ex1Hint = document.getElementById('ex1Breakdown');
+    if (lesson.example1Pronunciation) {
+      ex1Hint.style.display = 'inline-block';
+      ex1Hint.textContent = `🗣️ Word guide: ${lesson.example1Pronunciation}`;
+    } else {
+      ex1Hint.style.display = 'none';
+    }
+
     document.getElementById('ex2Text').textContent = `"${lesson.example2}"`;
+    const ex2Hint = document.getElementById('ex2Breakdown');
+    if (lesson.example2Pronunciation) {
+      ex2Hint.style.display = 'inline-block';
+      ex2Hint.textContent = `🗣️ Word guide: ${lesson.example2Pronunciation}`;
+    } else {
+      ex2Hint.style.display = 'none';
+    }
+
     document.getElementById('roleplayPersona').textContent = lesson.roleplayPersona || 'AI Co-Host Asks:';
     document.getElementById('roleplayQuestion').textContent = `"${lesson.roleplayQuestion}"`;
 
@@ -935,7 +1006,7 @@ Return ONLY valid JSON with this exact structure:
     document.getElementById('mustUseBadge').textContent = `🎯 Speaking Goal: Use "${targetLabel}" in your spoken reply!`;
   }
 
-  // --- GEMINI NATIVE TTS (With Auto-Persona & Browser Fallback) ---
+  // --- GEMINI NATIVE TTS (With Clear Accent Control) ---
   async function playGeminiTTS(slotIndex, rate = 1.0, customText = null) {
     if (!currentLesson) return;
     const textMap = {
@@ -949,7 +1020,6 @@ Return ONLY valid JSON with this exact structure:
     const statusEl = document.getElementById('ttsStatus');
     const cacheKey = customText ? 'upgrade' : `slot_${slotIndex}`;
 
-    // Stop any currently playing audio
     if (activeAudioEl) {
       activeAudioEl.pause();
       activeAudioEl = null;
@@ -962,14 +1032,16 @@ Return ONLY valid JSON with this exact structure:
 
     const dayNum = getActiveDayNum();
     const cfg = getDayConfig(dayNum);
-    statusEl.innerHTML = `<span class="loader"></span> Generating natural Gemini voice (${cfg.voiceName})...`;
+    const chosenVoice = (state.preferredVoice && state.preferredVoice !== 'auto') ? state.preferredVoice : cfg.voiceName;
+    const clarityInstruction = getClarityDirection();
+
+    statusEl.innerHTML = `<span class="loader"></span> Generating clear Gemini voice (${chosenVoice})...`;
 
     try {
-      // Uses Gemini Native TTS endpoint with style prompt
       const ttsModel = 'gemini-3.8-flash-tts';
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
 
-      const promptWithDirection = `Speak in a ${cfg.voiceStyle} tone. Respect ellipses (...) as natural dramatic pauses:\n\n"${textToSpeak}"`;
+      const promptWithDirection = `${clarityInstruction} Keep a ${cfg.voiceStyle} tone, making sure every single word is easy for a learner to understand:\n\n"${textToSpeak}"`;
 
       const res = await fetch(url, {
         method: 'POST',
@@ -980,7 +1052,7 @@ Return ONLY valid JSON with this exact structure:
             responseModalities: ['AUDIO'],
             speechConfig: {
               voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: cfg.voiceName }
+                prebuiltVoiceConfig: { voiceName: chosenVoice }
               }
             }
           }
@@ -1003,9 +1075,9 @@ Return ONLY valid JSON with this exact structure:
     }
   }
 
-  function playUpgradeTTS() {
+  function playUpgradeTTS(rate = 1.0) {
     if (lastFeedback && lastFeedback.creatorUpgrade) {
-      playGeminiTTS(0, 1.0, lastFeedback.creatorUpgrade);
+      playGeminiTTS(0, rate, lastFeedback.creatorUpgrade);
     }
   }
 
@@ -1016,18 +1088,15 @@ Return ONLY valid JSON with this exact structure:
     audio.play();
   }
 
-  // Converts raw PCM (audio/l16 or audio/pcm) or WAV base64 into playable WAV Blob URL
   function base64AudioToBlobUrl(base64, mimeType) {
     const binary = atob(base64);
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
 
-    // If already WAV/MP3/OGG, wrap directly
     if (mimeType.includes('wav') || mimeType.includes('mp3') || mimeType.includes('ogg')) {
       return URL.createObjectURL(new Blob([bytes], { type: mimeType }));
     }
 
-    // Otherwise wrap 24kHz 16-bit mono PCM in a 44-byte RIFF WAV header
     const sampleRate = 24000;
     const wavBuffer = new ArrayBuffer(44 + bytes.length);
     const view = new DataView(wavBuffer);
@@ -1061,7 +1130,7 @@ Return ONLY valid JSON with this exact structure:
     window.speechSynthesis.speak(utter);
   }
 
-  // --- DIRECT AUDIO RECORDING (Option 1B) ---
+  // --- DIRECT AUDIO RECORDING ---
   async function toggleRecording() {
     const micBtn = document.getElementById('micBtn');
     const zone = document.getElementById('recorderZone');
@@ -1227,7 +1296,7 @@ Analyze the user's spoken audio and return ONLY valid JSON with this exact struc
       listEl.innerHTML = '<p style="color:var(--text-muted);">No saved lines yet. Complete a speaking check and click "Save to Video Script Vault"!</p>';
       return;
     }
-    listEl.innerHTML = state.vault.map((item, i) => `
+    listEl.innerHTML = state.vault.map((item) => `
       <div class="vault-item">
         <small>${escapeHtml(item.date)} • Phrase: <strong>${escapeHtml(item.phrase)}</strong></small>
         <div style="font-weight:600; color:var(--primary);">"${escapeHtml(item.upgrade)}"</div>
@@ -1239,6 +1308,8 @@ Analyze the user's spoken audio and return ONLY valid JSON with this exact struc
   function openModal(id) {
     if (id === 'settingsModal') {
       document.getElementById('apiKeyInput').value = state.apiKey || '';
+      document.getElementById('clarityModeInput').value = state.clarityMode || 'beginner_clear';
+      document.getElementById('preferredVoiceInput').value = state.preferredVoice || 'auto';
       document.getElementById('textModelInput').value = state.textModel || 'gemini-3.8-flash';
     }
     if (id === 'vaultModal') renderVault();
@@ -1251,7 +1322,10 @@ Analyze the user's spoken audio and return ONLY valid JSON with this exact struc
 
   function saveSettings() {
     state.apiKey = document.getElementById('apiKeyInput').value.trim();
+    state.clarityMode = document.getElementById('clarityModeInput').value;
+    state.preferredVoice = document.getElementById('preferredVoiceInput').value;
     state.textModel = document.getElementById('textModelInput').value;
+    ttsAudioCache = {};
     saveState();
     closeModal('settingsModal');
     generateLesson(false);
