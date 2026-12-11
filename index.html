@@ -180,6 +180,8 @@
     .btn-soft:hover:not(:disabled) { background: #e2e8f0; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-success:hover:not(:disabled) { background: #15803d; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
 
     .scenario-box {
       background: var(--primary-soft);
@@ -268,6 +270,16 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       font-size: 0.95rem;
+    }
+
+    .confirm-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: #7f1d1d;
     }
 
     .vault-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: var(--surface-soft); }
@@ -559,7 +571,30 @@
         <option value="gemini-2.5-flash">gemini-2.5-flash (Fallback)</option>
       </select>
     </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:18px;">
+
+    <!-- Storage & Audio Cache Management with Double-Check Warning -->
+    <div class="input-group" style="border-top:1px solid var(--border); padding-top:14px;">
+      <label>Phone Storage & Cached Voice Clips</label>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span id="cacheStatsLabel" style="font-size:0.85rem; color:var(--text-muted);">Checking cached clips...</span>
+        <button class="btn btn-soft" type="button" id="openClearCacheBtn" onclick="promptClearAudioCache()">🗑️ Clear Audio Cache</button>
+      </div>
+
+      <div class="confirm-box" id="clearCacheConfirmBox" style="display:none;">
+        <strong>⚠️ Double-Check: Clear all cached voice clips?</strong>
+        <p style="margin:6px 0 10px;">
+          This will delete saved Gemini audio files from your device storage. Replaying old examples later will use your daily API quota again.<br/>
+          <em>(Your API key, 🔥 streak, 📚 learned history, and ⭐ Video Script Vault will stay completely safe.)</em>
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-danger" type="button" onclick="confirmClearAudioCache()">⚠️ Yes, Delete Audio Clips</button>
+          <button class="btn btn-soft" type="button" onclick="cancelClearAudioCache()">Cancel</button>
+        </div>
+      </div>
+      <div id="clearCacheStatus" class="status-msg" style="font-weight:600;"></div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:18px; border-top:1px solid var(--border); padding-top:14px;">
       <button class="btn btn-soft" onclick="exportBackup()">💾 Export Backup JSON</button>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-soft" onclick="closeModal('settingsModal')">Cancel</button>
@@ -596,8 +631,8 @@
   };
 
   let currentLesson = null;
-  let ttsMemoryCache = {}; // key -> Blob URL
-  let batchInFlight = null; // Promise lock so rapid clicks don't duplicate batch calls
+  let ttsMemoryCache = {};
+  let batchInFlight = null;
   let activeAudioEl = null;
   let mediaRecorder = null;
   let audioChunks = [];
@@ -607,7 +642,7 @@
   let lastFeedback = null;
   let activeHistoryFilter = 'all';
 
-  // --- PERSISTENT INDEXEDDB AUDIO CACHE (Zero Quota on Reload/History) ---
+  // --- PERSISTENT INDEXEDDB AUDIO CACHE ---
   const IDB_NAME = 'TechSpeakAudioCacheDB';
   const IDB_STORE = 'audioClips';
 
@@ -649,6 +684,35 @@
     } catch { /* ignore storage quota errors */ }
   }
 
+  async function getAudioCacheStats() {
+    try {
+      const db = await openAudioDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const store = tx.objectStore(IDB_STORE);
+        const countReq = store.count();
+        countReq.onsuccess = () => resolve(countReq.result || 0);
+        countReq.onerror = () => resolve(0);
+      });
+    } catch { return 0; }
+  }
+
+  async function clearAllAudioCache() {
+    Object.values(ttsMemoryCache).forEach(url => {
+      try { URL.revokeObjectURL(url); } catch {}
+    });
+    ttsMemoryCache = {};
+    try {
+      const db = await openAudioDB();
+      await new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch {}
+  }
+
   async function getCachedAudioUrl(cacheKey) {
     if (ttsMemoryCache[cacheKey]) return ttsMemoryCache[cacheKey];
     const blob = await idbGetBlob(cacheKey);
@@ -667,18 +731,42 @@
     return url;
   }
 
-  // --- SILENCE-BASED WAV SLICER (Splits 1 batch TTS call into 5 clips) ---
+  // --- CLEAR AUDIO CACHE DOUBLE-CHECK FLOW ---
+  async function refreshCacheStatsUI() {
+    const count = await getAudioCacheStats();
+    const estMb = ((count * 130) / 1024).toFixed(1);
+    document.getElementById('cacheStatsLabel').textContent = `${count} cached clips (~${estMb} MB used)`;
+  }
+
+  function promptClearAudioCache() {
+    document.getElementById('clearCacheConfirmBox').style.display = 'block';
+    document.getElementById('clearCacheStatus').textContent = '';
+  }
+
+  function cancelClearAudioCache() {
+    document.getElementById('clearCacheConfirmBox').style.display = 'none';
+  }
+
+  async function confirmClearAudioCache() {
+    const oldCount = await getAudioCacheStats();
+    await clearAllAudioCache();
+    document.getElementById('clearCacheConfirmBox').style.display = 'none';
+    const statusEl = document.getElementById('clearCacheStatus');
+    statusEl.style.color = 'var(--success)';
+    statusEl.textContent = `✅ Cleared ${oldCount} cached audio clips. Your streak and history are untouched!`;
+    refreshCacheStatsUI();
+  }
+
+  // --- SILENCE-BASED WAV SLICER ---
   function splitWavBySilence(wavArrayBuffer, expectedCount) {
     try {
       const view = new DataView(wavArrayBuffer);
-      // Verify RIFF/WAVE header
       if (wavArrayBuffer.byteLength < 44) return null;
       const sampleRate = view.getUint32(24, true) || 24000;
       const numChannels = view.getUint16(22, true) || 1;
       const bitsPerSample = view.getUint16(34, true) || 16;
       const bytesPerSample = (bitsPerSample / 8) * numChannels;
 
-      // Find 'data' chunk offset
       let offset = 12;
       let dataOffset = 44;
       let dataBytes = wavArrayBuffer.byteLength - 44;
@@ -699,7 +787,6 @@
       const totalSamples = Math.floor(dataBytes / bytesPerSample);
       const samples = new Int16Array(wavArrayBuffer, dataOffset, totalSamples * numChannels);
 
-      // Scan in 25ms windows for silence (< 280 amplitude)
       const winSize = Math.floor(sampleRate * 0.025) * numChannels;
       const silenceRuns = [];
       let runStart = -1;
@@ -716,7 +803,6 @@
           runStart = i;
         } else if (!isSilent && runStart !== -1) {
           const durationSec = (i - runStart) / (sampleRate * numChannels);
-          // Ignore leading/trailing silence and keep pauses >= 0.45s
           if (runStart > sampleRate * 0.3 && i < samples.length - sampleRate * 0.3 && durationSec >= 0.45) {
             silenceRuns.push({ start: runStart, end: i, duration: durationSec });
           }
@@ -726,7 +812,6 @@
 
       if (silenceRuns.length < expectedCount - 1) return null;
 
-      // Pick the (expectedCount - 1) longest silence gaps, then sort chronologically
       const cutGaps = silenceRuns
         .sort((a, b) => b.duration - a.duration)
         .slice(0, expectedCount - 1)
@@ -771,7 +856,7 @@
     view.setUint16(32, 2, true);
     view.setUint16(34, 16, true);
     writeStr(36, 'data');
-    view.setUint32(40, pcmBytes.length, true);
+    view.setUint32(40, bytes.length, true);
     new Uint8Array(wavBuffer, 44).set(pcmBytes);
     return new Blob([wavBuffer], { type: 'audio/wav' });
   }
@@ -781,7 +866,6 @@
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     if (mimeType.includes('wav')) return bytes.buffer;
-    // Wrap raw PCM into a standard WAV buffer so splitter & player both handle it identically
     const wavBuffer = new ArrayBuffer(44 + bytes.length);
     const view = new DataView(wavBuffer);
     const writeStr = (offset, str) => {
@@ -1272,7 +1356,6 @@ Return ONLY valid JSON with this exact structure:
       activeAudioEl = null;
     }
 
-    // 1. Check permanent IndexedDB + memory cache first (0 API quota!)
     const itemCacheKey = `tts_${chosenVoice}_${targetItem.sentence}`;
     const existingUrl = await getCachedAudioUrl(itemCacheKey);
     if (existingUrl) {
@@ -1282,14 +1365,12 @@ Return ONLY valid JSON with this exact structure:
       return;
     }
 
-    // 2. Batch-generate ALL 5 examples in ONE single API call!
     statusEl.style.color = 'var(--text-muted)';
     statusEl.innerHTML = `<span class="loader"></span> Generating all ${examples.length} examples in 1 single API call (${chosenVoice})...`;
 
     try {
       if (!batchInFlight) {
         batchInFlight = (async () => {
-          // Join sentences with double paragraph breaks so Gemini TTS leaves a clean ~0.8s pause between each
           const combinedText = examples.map(ex => ex.sentence.trim()).join('\n\n\n');
           const { wavBuffer, modelUsed } = await fetchGeminiTtsWavBuffer(combinedText, chosenVoice, cfg.ttsStyle);
           const slicedBlobs = splitWavBySilence(wavBuffer, examples.length);
@@ -1318,7 +1399,6 @@ Return ONLY valid JSON with this exact structure:
         }
       }
 
-      // If silence slicer couldn't cleanly separate all 5, generate just this single sentence & cache it
       await playSingleGeminiTTS(targetItem.sentence, rate, 'ttsStatus');
     } catch (err) {
       batchInFlight = null;
@@ -1665,6 +1745,9 @@ Analyze the user's spoken audio and return ONLY valid JSON with this exact struc
       document.getElementById('preferredVoiceInput').value = state.preferredVoice || 'auto';
       document.getElementById('textModelInput').value = state.textModel || 'gemini-3.8-flash';
       document.getElementById('apiTestResult').textContent = '';
+      document.getElementById('clearCacheConfirmBox').style.display = 'none';
+      document.getElementById('clearCacheStatus').textContent = '';
+      refreshCacheStatsUI();
     }
     if (id === 'vaultModal') renderVault();
     if (id === 'historyModal') {
