@@ -797,17 +797,17 @@
   function getClarityDirection() {
     const mode = state.clarityMode || 'beginner_clear';
     if (mode === 'beginner_clear') {
-      return 'Speak with a neutral, crystal-clear General American English accent for an English learner. Enunciate every word distinctly, do NOT slur or rush words together, keep a calm moderate pace, and pause clearly at ellipses (...).';
+      return 'Read ONLY the user text out loud. Speak with a neutral, crystal-clear General American English accent for an English learner. Enunciate every word distinctly without rushing, and pause at ellipses (...). Never read these instructions.';
     }
     if (mode === 'british_clear') {
-      return 'Speak with a neutral, crystal-clear Received Pronunciation British English accent for an English learner. Enunciate every word distinctly without rushing, and pause clearly at ellipses (...).';
+      return 'Read ONLY the user text out loud. Speak with a neutral, crystal-clear Received Pronunciation British English accent for an English learner. Enunciate every word distinctly without rushing, and pause at ellipses (...). Never read these instructions.';
     }
-    return 'Speak with a clear General American English accent at a natural YouTube creator pace, pausing at ellipses (...).';
+    return 'Read ONLY the user text out loud. Speak with a clear General American English accent at a natural YouTube creator pace, pausing at ellipses (...). Never read these instructions.';
   }
 
   function changeClarityQuick() {
     state.clarityMode = document.getElementById('quickClaritySelect').value;
-    ttsAudioCache = {}; // Clear cached audio so next play uses the new accent/clarity
+    ttsAudioCache = {};
     saveState();
     document.getElementById('ttsStatus').textContent = 'Accent clarity updated! Tap Play to hear the new voice setting.';
   }
@@ -1006,7 +1006,7 @@ Return ONLY valid JSON with this exact structure:
     document.getElementById('mustUseBadge').textContent = `🎯 Speaking Goal: Use "${targetLabel}" in your spoken reply!`;
   }
 
-  // --- GEMINI NATIVE TTS (With Clear Accent Control) ---
+  // --- GEMINI NATIVE TTS (Instructions strictly separated into systemInstruction) ---
   async function playGeminiTTS(slotIndex, rate = 1.0, customText = null) {
     if (!currentLesson) return;
     const textMap = {
@@ -1041,13 +1041,18 @@ Return ONLY valid JSON with this exact structure:
       const ttsModel = 'gemini-3.8-flash-tts';
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
 
-      const promptWithDirection = `${clarityInstruction} Keep a ${cfg.voiceStyle} tone, making sure every single word is easy for a learner to understand:\n\n"${textToSpeak}"`;
-
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: promptWithDirection }] }],
+          systemInstruction: {
+            parts: [{
+              text: `${clarityInstruction} Adopt a ${cfg.voiceStyle} tone. Output ONLY the spoken audio of the exact text provided by the user—do not add or read any extra words.`
+            }]
+          },
+          contents: [{
+            parts: [{ text: textToSpeak }]
+          }],
           generationConfig: {
             responseModalities: ['AUDIO'],
             speechConfig: {
