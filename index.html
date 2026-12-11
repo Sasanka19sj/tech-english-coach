@@ -342,7 +342,7 @@
       <div class="brand-icon">🎙️</div>
       <div>
         <h1>TechSpeak Studio</h1>
-        <p>1 Phrase a Day • Zero Timers • Creator English</p>
+        <p>1 Phrase a Day • 5 Examples • Zero Timers</p>
       </div>
     </div>
     <div class="stats-row">
@@ -392,7 +392,7 @@
     </div>
 
     <div id="lessonLoading" style="padding:24px 0; text-align:center; display:none;">
-      <span class="loader"></span> <span style="margin-left:8px; font-weight:600;">Crafting your tech English lesson...</span>
+      <span class="loader"></span> <span style="margin-left:8px; font-weight:600;">Crafting your 5-example tech English lesson...</span>
     </div>
 
     <div id="lessonContent">
@@ -403,10 +403,10 @@
     </div>
   </section>
 
-  <!-- Step 2: Unlimited Listening Studio -->
+  <!-- Step 2: Unlimited Listening Studio (5 Examples) -->
   <section class="card" id="listenCard">
     <div class="step-label">
-      <span>Step 2 • Unlimited Listening (Gemini Voice)</span>
+      <span>Step 2 • Unlimited Listening (5 Real Examples)</span>
       <select id="quickVoiceSelect" class="icon-btn" onchange="changeVoiceQuick()" title="Pick speaker voice">
         <option value="auto">🎙️ Voice: Auto-Clear</option>
         <option value="Aoede">👩 Aoede (Warm & Clear)</option>
@@ -416,30 +416,10 @@
       </select>
     </div>
     <p style="margin:4px 0 12px; font-size:0.9rem; color:var(--text-muted);">
-      Tap <strong>Slow (0.8x)</strong> or <strong>Ultra-Slow (0.65x)</strong> anytime a word sounds fast.
+      Practice hearing the phrase in 5 different situations. Tap <strong>Slow (0.8x)</strong> or <strong>Ultra-Slow (0.65x)</strong> anytime.
     </p>
 
-    <div class="example-item">
-      <div class="example-tag">Example 1 • Everyday Conversational</div>
-      <p class="example-text" id="ex1Text">...</p>
-      <div class="syllable-hint" id="ex1Breakdown" style="display:none;"></div>
-      <div class="audio-controls">
-        <button class="btn btn-primary" onclick="playGeminiTTS(1, 1.0)">🔊 Normal (1.0x)</button>
-        <button class="btn btn-soft" onclick="playGeminiTTS(1, 0.8)">🐢 Slow (0.8x)</button>
-        <button class="btn btn-soft" onclick="playGeminiTTS(1, 0.65)">🐌 Ultra-Slow (0.65x)</button>
-      </div>
-    </div>
-
-    <div class="example-item">
-      <div class="example-tag">Example 2 • Tech Video / Creator Style</div>
-      <p class="example-text" id="ex2Text">...</p>
-      <div class="syllable-hint" id="ex2Breakdown" style="display:none;"></div>
-      <div class="audio-controls">
-        <button class="btn btn-primary" onclick="playGeminiTTS(2, 1.0)">🔊 Normal (1.0x)</button>
-        <button class="btn btn-soft" onclick="playGeminiTTS(2, 0.8)">🐢 Slow (0.8x)</button>
-        <button class="btn btn-soft" onclick="playGeminiTTS(2, 0.65)">🐌 Ultra-Slow (0.65x)</button>
-      </div>
-    </div>
+    <div id="examplesContainer"></div>
     <div class="status-msg" id="ttsStatus"></div>
   </section>
 
@@ -454,8 +434,8 @@
       <div class="who" id="roleplayPersona">AI Co-Host Asks:</div>
       <div id="roleplayQuestion" style="font-size:1.02rem; font-weight:600; margin-bottom:8px;">...</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-soft" style="padding:6px 11px; font-size:0.82rem;" onclick="playGeminiTTS(3, 1.0)">🔊 Hear Question (1.0x)</button>
-        <button class="btn btn-soft" style="padding:6px 11px; font-size:0.82rem;" onclick="playGeminiTTS(3, 0.75)">🐢 Hear Slowly (0.75x)</button>
+        <button class="btn btn-soft" style="padding:6px 11px; font-size:0.82rem;" onclick="playRoleplayQuestion(1.0)">🔊 Hear Question (1.0x)</button>
+        <button class="btn btn-soft" style="padding:6px 11px; font-size:0.82rem;" onclick="playRoleplayQuestion(0.75)">🐢 Hear Slowly (0.75x)</button>
       </div>
     </div>
 
@@ -464,7 +444,7 @@
     <div class="recorder-zone" id="recorderZone">
       <button class="mic-btn" id="micBtn" onclick="toggleRecording()" title="Click to start or stop recording">🎤</button>
       <div id="recStatus" style="margin-top:10px; font-weight:600; font-size:0.95rem;">Tap the mic to speak your answer</div>
-      <div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">You can first practice reading Example 2, or jump straight into answering the question.</div>
+      <div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">You can shadow any of the 5 examples above first, or jump straight into answering the question.</div>
 
       <div class="playback-bar" id="playbackBar" style="display:none;">
         <audio id="userAudioPlayer" controls></audio>
@@ -607,7 +587,7 @@
     preferredVoice: 'auto',
     streak: 0,
     lastCompletedDate: null,
-    learnedPhrases: [], // { phrase, meaning, date, vibe, lessonSnapshot }
+    learnedPhrases: [],
     vault: [],
     todayCache: null
   };
@@ -852,7 +832,7 @@
     throw lastError || new Error('Could not reach Gemini API.');
   }
 
-  // --- LESSON GENERATION ---
+  // --- LESSON GENERATION (5 EXAMPLES) ---
   async function generateLesson(forceNew = false, specificPhrase = null) {
     if (!state.apiKey) {
       document.getElementById('noKeyCard').style.display = 'block';
@@ -884,6 +864,14 @@
     const recentPhrases = state.learnedPhrases.slice(-5).map(p => p.phrase);
     const allPast = state.learnedPhrases.map(p => p.phrase).join(', ');
 
+    const examplesSchema = `"examples": [
+    { "context": "Example 1 • Everyday Casual", "sentence": "Short everyday sentence using the phrase with '...' for pauses.", "pronunciation": "Simple syllable guide for 1 tricky word, or empty string" },
+    { "context": "Example 2 • YouTube Hook / Intro", "sentence": "Engaging video intro sentence using the phrase with '...' for pauses.", "pronunciation": "Simple syllable guide for 1 tricky word, or empty string" },
+    { "context": "Example 3 • Gadget / App Review", "sentence": "Reviewing a phone, laptop, or app using the phrase with '...' for pauses.", "pronunciation": "Simple syllable guide for 1 tricky word, or empty string" },
+    { "context": "Example 4 • Sarcastic / Funny Creator Spin", "sentence": "Playful, funny tech creator line using the phrase with '...' for pauses.", "pronunciation": "Simple syllable guide for 1 tricky word, or empty string" },
+    { "context": "Example 5 • Quick Wrap-Up / Outro", "sentence": "Natural closing or summary sentence using the phrase with '...' for pauses.", "pronunciation": "Simple syllable guide for 1 tricky word, or empty string" }
+  ]`;
+
     let prompt = '';
     if (specificPhrase) {
       prompt = `You are a friendly, beginner-focused English speaking coach for a tech content creator.
@@ -895,10 +883,7 @@ Return ONLY valid JSON with this exact structure:
   "revisionList": [],
   "simpleMeaning": "2 short sentences in very simple English explaining what it means and when a creator uses it.",
   "deliveryTip": "1 practical acting tip: which word to say louder/stronger and where to pause (...) for natural rhythm or humor.",
-  "example1": "A short everyday English example sentence using '${specificPhrase}', including '...' for natural pauses.",
-  "example1Pronunciation": "Simple syllable breakdown of 1-2 tricky words in example 1, or empty string if simple.",
-  "example2": "A punchy, entertaining tech-related example sentence using '${specificPhrase}', including '...' for pauses.",
-  "example2Pronunciation": "Simple syllable breakdown of 1-2 tricky words in example 2.",
+  ${examplesSchema},
   "roleplayPersona": "AI Tech Co-Host Asks:",
   "roleplayQuestion": "A short, clear question (1-2 sentences) that naturally invites the user to answer out loud using '${specificPhrase}'.",
   "targetPhrasesForCheck": ["${specificPhrase}"]
@@ -907,17 +892,14 @@ Return ONLY valid JSON with this exact structure:
       prompt = `You are a friendly, beginner-focused English speaking coach for a tech content creator.
 Today is ${cfg.dayName} (Weekend Revision).
 The user recently learned these phrases: ${JSON.stringify(recentPhrases)}.
-Create a fun revision activity that combines 2 or 3 of those phrases together.
+Create a fun revision activity that combines those phrases across 5 examples.
 Return ONLY valid JSON with this exact structure:
 {
   "phrase": "Weekend Combo: ${recentPhrases.slice(0, 3).join(' + ')}",
   "revisionList": ${JSON.stringify(recentPhrases)},
   "simpleMeaning": "A short, beginner-friendly reminder of how these phrases work together in a video or conversation.",
   "deliveryTip": "One simple tip on pacing, pausing (...), and vocal energy.",
-  "example1": "A short, clear everyday sentence using one or two of the phrases, with '...' where the speaker should pause.",
-  "example1Pronunciation": "Simple syllable breakdown of any tricky word in example 1 (or empty string if all words are simple)",
-  "example2": "An entertaining tech YouTuber sentence using the phrases, with '...' for comedic or dramatic pauses.",
-  "example2Pronunciation": "Simple syllable breakdown of any tricky word in example 2",
+  ${examplesSchema},
   "roleplayPersona": "AI Podcast Co-Host Asks:",
   "roleplayQuestion": "A short, clear tech question prompting the user to reply using at least one of their weekly phrases.",
   "targetPhrasesForCheck": ${JSON.stringify(recentPhrases)}
@@ -928,17 +910,14 @@ Today is ${cfg.dayName}. Theme: ${cfg.themePrompt}
 Difficulty: Beginner-friendly (use simple, clear everyday words; avoid rare tongue-twisters so the user can easily understand the audio).
 Do NOT repeat any of these previously learned phrases: [${allPast}].
 
-Teach ONE super useful spoken English phrase that fits today's theme.
+Teach ONE super useful spoken English phrase that fits today's theme, with 5 varied examples.
 Return ONLY valid JSON with this exact structure:
 {
   "phrase": "The exact phrase (e.g., Here's the catch...)",
   "revisionList": [],
   "simpleMeaning": "2 short sentences in very simple English explaining what it means and when a creator uses it.",
   "deliveryTip": "1 practical acting tip: which word to say louder/stronger and where to pause (...) for natural rhythm or humor.",
-  "example1": "A short everyday English example sentence using the phrase, including '...' for natural pauses.",
-  "example1Pronunciation": "Simple syllable breakdown of 1-2 tricky words in example 1 (e.g., 'in-cred-i-ble = in-KRED-uh-bul'), or empty string if simple.",
-  "example2": "A punchy, entertaining tech-related example sentence (for a video/review) using the phrase, including '...' for pauses.",
-  "example2Pronunciation": "Simple syllable breakdown of 1-2 tricky words in example 2 (e.g., 'al-go-rithm = AL-guh-ri-thum').",
+  ${examplesSchema},
   "roleplayPersona": "AI Tech Co-Host Asks:",
   "roleplayQuestion": "A short, clear question (1-2 sentences) that naturally invites the user to answer out loud using today's phrase.",
   "targetPhrasesForCheck": ["The exact core phrase"]
@@ -961,6 +940,29 @@ Return ONLY valid JSON with this exact structure:
     }
   }
 
+  function normalizeExamples(lesson) {
+    // Supports new 5-item `examples` array as well as older 2-item cached lessons
+    if (Array.isArray(lesson.examples) && lesson.examples.length > 0) {
+      return lesson.examples;
+    }
+    const fallbackList = [];
+    if (lesson.example1) {
+      fallbackList.push({
+        context: 'Example 1 • Everyday Conversational',
+        sentence: lesson.example1,
+        pronunciation: lesson.example1Pronunciation || ''
+      });
+    }
+    if (lesson.example2) {
+      fallbackList.push({
+        context: 'Example 2 • Tech Video / Creator Style',
+        sentence: lesson.example2,
+        pronunciation: lesson.example2Pronunciation || ''
+      });
+    }
+    return fallbackList;
+  }
+
   function renderLesson(lesson, isHistoryReview = false) {
     currentLesson = lesson;
     document.getElementById('step1HeaderLabel').textContent = isHistoryReview
@@ -979,23 +981,20 @@ Return ONLY valid JSON with this exact structure:
       chipsEl.style.display = 'none';
     }
 
-    document.getElementById('ex1Text').textContent = `"${lesson.example1}"`;
-    const ex1Hint = document.getElementById('ex1Breakdown');
-    if (lesson.example1Pronunciation) {
-      ex1Hint.style.display = 'inline-block';
-      ex1Hint.textContent = `🗣️ Word guide: ${lesson.example1Pronunciation}`;
-    } else {
-      ex1Hint.style.display = 'none';
-    }
-
-    document.getElementById('ex2Text').textContent = `"${lesson.example2}"`;
-    const ex2Hint = document.getElementById('ex2Breakdown');
-    if (lesson.example2Pronunciation) {
-      ex2Hint.style.display = 'inline-block';
-      ex2Hint.textContent = `🗣️ Word guide: ${lesson.example2Pronunciation}`;
-    } else {
-      ex2Hint.style.display = 'none';
-    }
+    const examples = normalizeExamples(lesson);
+    const container = document.getElementById('examplesContainer');
+    container.innerHTML = examples.map((ex, idx) => `
+      <div class="example-item">
+        <div class="example-tag">${escapeHtml(ex.context || `Example ${idx + 1}`)}</div>
+        <p class="example-text">"${escapeHtml(ex.sentence)}"</p>
+        ${ex.pronunciation ? `<div class="syllable-hint">🗣️ Word guide: ${escapeHtml(ex.pronunciation)}</div>` : ''}
+        <div class="audio-controls">
+          <button class="btn btn-primary" onclick="playExampleTTS(${idx}, 1.0)">🔊 Normal (1.0x)</button>
+          <button class="btn btn-soft" onclick="playExampleTTS(${idx}, 0.8)">🐢 Slow (0.8x)</button>
+          <button class="btn btn-soft" onclick="playExampleTTS(${idx}, 0.65)">🐌 Ultra-Slow (0.65x)</button>
+        </div>
+      </div>
+    `).join('');
 
     document.getElementById('roleplayPersona').textContent = lesson.roleplayPersona || 'AI Co-Host Asks:';
     document.getElementById('roleplayQuestion').textContent = `"${lesson.roleplayQuestion}"`;
@@ -1005,17 +1004,26 @@ Return ONLY valid JSON with this exact structure:
   }
 
   // --- GEMINI 3.8 NATIVE TTS ---
-  async function playGeminiTTS(slotIndex, rate = 1.0, customText = null, customStatusElId = 'ttsStatus') {
-    const textMap = currentLesson ? {
-      1: currentLesson.example1,
-      2: currentLesson.example2,
-      3: currentLesson.roleplayQuestion
-    } : {};
-    const textToSpeak = customText || textMap[slotIndex];
+  function playExampleTTS(idx, rate) {
+    if (!currentLesson) return;
+    const examples = normalizeExamples(currentLesson);
+    const item = examples[idx];
+    if (item && item.sentence) {
+      playGeminiTTS(item.sentence, rate, 'ttsStatus');
+    }
+  }
+
+  function playRoleplayQuestion(rate) {
+    if (currentLesson && currentLesson.roleplayQuestion) {
+      playGeminiTTS(currentLesson.roleplayQuestion, rate, 'ttsStatus');
+    }
+  }
+
+  async function playGeminiTTS(textToSpeak, rate = 1.0, customStatusElId = 'ttsStatus') {
     if (!textToSpeak) return;
 
     const statusEl = document.getElementById(customStatusElId) || document.getElementById('ttsStatus');
-    const cacheKey = customText ? `custom_${customText}` : `slot_${slotIndex}`;
+    const cacheKey = `tts_${textToSpeak}`;
 
     if (activeAudioEl) {
       activeAudioEl.pause();
@@ -1096,7 +1104,7 @@ Return ONLY valid JSON with this exact structure:
 
   function playUpgradeTTS(rate = 1.0) {
     if (lastFeedback && lastFeedback.creatorUpgrade) {
-      playGeminiTTS(0, rate, lastFeedback.creatorUpgrade);
+      playGeminiTTS(lastFeedback.creatorUpgrade, rate, 'ttsStatus');
     }
   }
 
@@ -1327,7 +1335,6 @@ Analyze the user's spoken audio and return ONLY valid JSON with this exact struc
       return;
     }
 
-    // Show newest first
     const items = state.learnedPhrases
       .map((item, idx) => ({ ...item, originalIdx: idx }))
       .reverse()
@@ -1369,8 +1376,9 @@ Analyze the user's spoken audio and return ONLY valid JSON with this exact struc
   function listenHistoryItem(idx) {
     const item = state.learnedPhrases[idx];
     if (!item) return;
-    const text = item.lessonSnapshot?.example2 || item.phrase;
-    playGeminiTTS(0, 1.0, text, 'historyStatusMsg');
+    const examples = item.lessonSnapshot ? normalizeExamples(item.lessonSnapshot) : [];
+    const text = examples[1]?.sentence || examples[0]?.sentence || item.phrase;
+    playGeminiTTS(text, 1.0, 'historyStatusMsg');
   }
 
   function practiceHistoryItem(idx) {
@@ -1381,7 +1389,7 @@ Analyze the user's spoken audio and return ONLY valid JSON with this exact struc
     document.getElementById('feedbackCard').style.display = 'none';
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    if (item.lessonSnapshot) {
+    if (item.lessonSnapshot && normalizeExamples(item.lessonSnapshot).length >= 5) {
       renderLesson(item.lessonSnapshot, true);
     } else {
       generateLesson(true, item.phrase);
