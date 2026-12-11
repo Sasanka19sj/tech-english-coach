@@ -757,7 +757,7 @@
     refreshCacheStatsUI();
   }
 
-  // --- SILENCE-BASED WAV SLICER ---
+  // --- ADAPTIVE SILENCE-BASED WAV SLICER ---
   function splitWavBySilence(wavArrayBuffer, expectedCount) {
     try {
       const view = new DataView(wavArrayBuffer);
@@ -787,7 +787,8 @@
       const totalSamples = Math.floor(dataBytes / bytesPerSample);
       const samples = new Int16Array(wavArrayBuffer, dataOffset, totalSamples * numChannels);
 
-      const winSize = Math.floor(sampleRate * 0.025) * numChannels;
+      // Scan in 20ms windows for low-energy pauses (< 450 amplitude)
+      const winSize = Math.floor(sampleRate * 0.02) * numChannels;
       const silenceRuns = [];
       let runStart = -1;
 
@@ -798,12 +799,13 @@
           const v = Math.abs(samples[j]);
           if (v > peak) peak = v;
         }
-        const isSilent = peak < 300;
+        const isSilent = peak < 450;
         if (isSilent && runStart === -1) {
           runStart = i;
         } else if (!isSilent && runStart !== -1) {
           const durationSec = (i - runStart) / (sampleRate * numChannels);
-          if (runStart > sampleRate * 0.3 && i < samples.length - sampleRate * 0.3 && durationSec >= 0.45) {
+          // Accept any pause >= 0.25s away from very start/end
+          if (runStart > sampleRate * 0.25 && i < samples.length - sampleRate * 0.25 && durationSec >= 0.25) {
             silenceRuns.push({ start: runStart, end: i, duration: durationSec });
           }
           runStart = -1;
@@ -812,6 +814,7 @@
 
       if (silenceRuns.length < expectedCount - 1) return null;
 
+      // Pick the (expectedCount - 1) longest pauses in the entire clip, then sort chronologically
       const cutGaps = silenceRuns
         .sort((a, b) => b.duration - a.duration)
         .slice(0, expectedCount - 1)
@@ -856,7 +859,7 @@
     view.setUint16(32, 2, true);
     view.setUint16(34, 16, true);
     writeStr(36, 'data');
-    view.setUint32(40, bytes.length, true);
+    view.setUint32(40, pcmBytes.length, true);
     new Uint8Array(wavBuffer, 44).set(pcmBytes);
     return new Blob([wavBuffer], { type: 'audio/wav' });
   }
@@ -1356,6 +1359,7 @@ Return ONLY valid JSON with this exact structure:
       activeAudioEl = null;
     }
 
+    // 1. Check permanent IndexedDB + memory cache first (0 API quota!)
     const itemCacheKey = `tts_${chosenVoice}_${targetItem.sentence}`;
     const existingUrl = await getCachedAudioUrl(itemCacheKey);
     if (existingUrl) {
@@ -1365,13 +1369,18 @@ Return ONLY valid JSON with this exact structure:
       return;
     }
 
+    // 2. Batch-generate ALL 5 examples in ONE single API call!
     statusEl.style.color = 'var(--text-muted)';
     statusEl.innerHTML = `<span class="loader"></span> Generating all ${examples.length} examples in 1 single API call (${chosenVoice})...`;
 
     try {
       if (!batchInFlight) {
         batchInFlight = (async () => {
-          const combinedText = examples.map(ex => ex.sentence.trim()).join('\n\n\n');
+          // Join sentences with explicit double ellipses so Gemini TTS inserts a clear breath between each example
+          const combinedText = examples
+            .map(ex => ex.sentence.trim().replace(/[.!?]+$/, ''))
+            .join('. ... ... ') + '.';
+
           const { wavBuffer, modelUsed } = await fetchGeminiTtsWavBuffer(combinedText, chosenVoice, cfg.ttsStyle);
           const slicedBlobs = splitWavBySilence(wavBuffer, examples.length);
 
@@ -1382,26 +1391,29 @@ Return ONLY valid JSON with this exact structure:
             }
             return { ok: true, modelUsed };
           }
-          return { ok: false };
-        })();
+          // Even if silence pauses were too brief to slice into 5 pieces, cache the full combined clip under every example key so we NEVER spend a 2nd API call!
+          const fullBlob = new Blob([wavBuffer], { type: 'audio/wav' });
+          for (let i = 0; i < examples.length; i++) {
+            const k = `tts_${chosenVoice}_${examples[i].sentence}`;
+            await storeCachedAudioBlob(k, fullBlob);
+          }
+          return { ok: true, combinedFallback: true, modelUsed };
+        })().finally(() => {
+          batchInFlight = null;
+        });
       }
 
       const batchResult = await batchInFlight;
-      batchInFlight = null;
-
-      if (batchResult.ok) {
-        const readyUrl = await getCachedAudioUrl(itemCacheKey);
-        if (readyUrl) {
-          statusEl.style.color = 'var(--success)';
-          statusEl.textContent = `✅ All ${examples.length} examples cached from 1 call! Playing (${chosenVoice})`;
-          playAudioUrl(readyUrl, rate);
-          return;
-        }
+      const readyUrl = await getCachedAudioUrl(itemCacheKey);
+      if (readyUrl) {
+        statusEl.style.color = 'var(--success)';
+        statusEl.textContent = batchResult.combinedFallback
+          ? `✅ All ${examples.length} examples cached in 1 audio track (${chosenVoice} • 1 quota used)`
+          : `✅ All ${examples.length} examples sliced & cached from 1 call! Playing (${chosenVoice})`;
+        playAudioUrl(readyUrl, rate);
+        return;
       }
-
-      await playSingleGeminiTTS(targetItem.sentence, rate, 'ttsStatus');
     } catch (err) {
-      batchInFlight = null;
       statusEl.style.color = 'var(--danger)';
       statusEl.textContent = `⚠️ Gemini TTS quota/network notice (${err.message}). Playing browser backup voice.`;
       speakBrowserFallback(targetItem.sentence, rate);
