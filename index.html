@@ -252,7 +252,7 @@
     .modal {
       background: white;
       border-radius: var(--radius);
-      max-width: 520px;
+      max-width: 560px;
       width: 100%;
       max-height: 88vh;
       overflow-y: auto;
@@ -270,8 +270,41 @@
       font-size: 0.95rem;
     }
 
-    .vault-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--surface-soft); }
+    .vault-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: var(--surface-soft); }
     .vault-item small { color: var(--text-muted); display: block; margin-bottom: 4px; }
+
+    /* History Tab Specifics */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .filter-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .vibe-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .vibe-tag.presenter { background: var(--primary-soft); color: var(--primary); }
+    .vibe-tag.sarcasm { background: var(--accent-sarcasm-soft); color: var(--accent-sarcasm); }
 
     .status-msg { font-size: 0.85rem; color: var(--text-muted); margin-top: 8px; }
     .error-banner {
@@ -315,6 +348,7 @@
     <div class="stats-row">
       <span class="pill streak" id="streakPill">🔥 0 Day Streak</span>
       <span class="pill badge" id="badgePill">🌱 Rookie</span>
+      <button class="icon-btn" onclick="openModal('historyModal')">📚 History (<span id="historyCount">0</span>)</button>
       <button class="icon-btn" onclick="openModal('vaultModal')">⭐ Vault (<span id="vaultCount">0</span>)</button>
       <button class="icon-btn" onclick="openModal('settingsModal')">⚙️ Voice & API</button>
     </div>
@@ -353,12 +387,12 @@
   <!-- Step 1: Today's Phrase -->
   <section class="card" id="lessonCard">
     <div class="step-label">
-      <span>Step 1 • Today's Phrase</span>
+      <span id="step1HeaderLabel">Step 1 • Today's Phrase</span>
       <button class="icon-btn" id="newPhraseBtn" onclick="generateLesson(true)">🔄 Different Phrase</button>
     </div>
 
     <div id="lessonLoading" style="padding:24px 0; text-align:center; display:none;">
-      <span class="loader"></span> <span style="margin-left:8px; font-weight:600;">Crafting today's tech English lesson...</span>
+      <span class="loader"></span> <span style="margin-left:8px; font-weight:600;">Crafting your tech English lesson...</span>
     </div>
 
     <div id="lessonContent">
@@ -483,6 +517,32 @@
   </section>
 </div>
 
+<!-- Learned History Modal -->
+<div class="modal-backdrop" id="historyModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0;">📚 Learned Phrases History</h3>
+      <button class="icon-btn" onclick="closeModal('historyModal')">✕ Close</button>
+    </div>
+    <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0;">
+      Every phrase you complete is saved here. Listen again or load any phrase back into today's speaking stage.
+    </p>
+
+    <div class="input-group" style="margin-bottom:10px;">
+      <input type="text" id="historySearchInput" placeholder="🔍 Search phrases or meanings..." oninput="renderHistory()" />
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-pill active" data-filter="all" onclick="setHistoryFilter('all')">All</button>
+      <button class="filter-pill" data-filter="presenter" onclick="setHistoryFilter('presenter')">🎙️ Presenter (Mon–Wed)</button>
+      <button class="filter-pill" data-filter="sarcasm" onclick="setHistoryFilter('sarcasm')">😏 Sarcasm / Humor (Thu–Fri)</button>
+    </div>
+
+    <div id="historyStatusMsg" class="status-msg" style="margin-bottom:8px;"></div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
 <!-- Settings Modal -->
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
@@ -547,7 +607,7 @@
     preferredVoice: 'auto',
     streak: 0,
     lastCompletedDate: null,
-    learnedPhrases: [],
+    learnedPhrases: [], // { phrase, meaning, date, vibe, lessonSnapshot }
     vault: [],
     todayCache: null
   };
@@ -561,6 +621,7 @@
   let recordedMimeType = 'audio/webm';
   let isRecording = false;
   let lastFeedback = null;
+  let activeHistoryFilter = 'all';
 
   function loadState() {
     try {
@@ -696,6 +757,7 @@
   function updateHeaderUI() {
     document.getElementById('streakPill').textContent = `🔥 ${state.streak} Day Streak`;
     document.getElementById('badgePill').textContent = getBadgeTitle(state.streak);
+    document.getElementById('historyCount').textContent = state.learnedPhrases.length;
     document.getElementById('vaultCount').textContent = state.vault.length;
     document.getElementById('quickVoiceSelect').value = state.preferredVoice || 'auto';
 
@@ -791,7 +853,7 @@
   }
 
   // --- LESSON GENERATION ---
-  async function generateLesson(forceNew = false) {
+  async function generateLesson(forceNew = false, specificPhrase = null) {
     if (!state.apiKey) {
       document.getElementById('noKeyCard').style.display = 'block';
       return;
@@ -808,8 +870,8 @@
     document.getElementById('dayTitle').textContent = cfg.title;
     document.getElementById('daySubtitle').textContent = cfg.subtitle;
 
-    if (!forceNew && state.todayCache && state.todayCache.cacheKey === cacheKey) {
-      renderLesson(state.todayCache.lesson, dayNum);
+    if (!forceNew && !specificPhrase && state.todayCache && state.todayCache.cacheKey === cacheKey) {
+      renderLesson(state.todayCache.lesson, false);
       return;
     }
 
@@ -823,7 +885,25 @@
     const allPast = state.learnedPhrases.map(p => p.phrase).join(', ');
 
     let prompt = '';
-    if (isWeekend && recentPhrases.length >= 2) {
+    if (specificPhrase) {
+      prompt = `You are a friendly, beginner-focused English speaking coach for a tech content creator.
+Build a practice session specifically around this exact phrase: "${specificPhrase}".
+Difficulty: Beginner-friendly (simple, clear everyday words).
+Return ONLY valid JSON with this exact structure:
+{
+  "phrase": "${specificPhrase}",
+  "revisionList": [],
+  "simpleMeaning": "2 short sentences in very simple English explaining what it means and when a creator uses it.",
+  "deliveryTip": "1 practical acting tip: which word to say louder/stronger and where to pause (...) for natural rhythm or humor.",
+  "example1": "A short everyday English example sentence using '${specificPhrase}', including '...' for natural pauses.",
+  "example1Pronunciation": "Simple syllable breakdown of 1-2 tricky words in example 1, or empty string if simple.",
+  "example2": "A punchy, entertaining tech-related example sentence using '${specificPhrase}', including '...' for pauses.",
+  "example2Pronunciation": "Simple syllable breakdown of 1-2 tricky words in example 2.",
+  "roleplayPersona": "AI Tech Co-Host Asks:",
+  "roleplayQuestion": "A short, clear question (1-2 sentences) that naturally invites the user to answer out loud using '${specificPhrase}'.",
+  "targetPhrasesForCheck": ["${specificPhrase}"]
+}`;
+    } else if (isWeekend && recentPhrases.length >= 2) {
       prompt = `You are a friendly, beginner-focused English speaking coach for a tech content creator.
 Today is ${cfg.dayName} (Weekend Revision).
 The user recently learned these phrases: ${JSON.stringify(recentPhrases)}.
@@ -868,9 +948,11 @@ Return ONLY valid JSON with this exact structure:
     try {
       const lesson = await callGeminiJSON(prompt);
       currentLesson = lesson;
-      state.todayCache = { cacheKey, lesson };
-      saveState();
-      renderLesson(lesson, dayNum);
+      if (!specificPhrase) {
+        state.todayCache = { cacheKey, lesson };
+        saveState();
+      }
+      renderLesson(lesson, Boolean(specificPhrase));
     } catch (err) {
       showApiError(err.message + ' — Click "⚙️ Voice & API" at the top right to test or update your API key.');
     } finally {
@@ -879,8 +961,12 @@ Return ONLY valid JSON with this exact structure:
     }
   }
 
-  function renderLesson(lesson, dayNum) {
+  function renderLesson(lesson, isHistoryReview = false) {
     currentLesson = lesson;
+    document.getElementById('step1HeaderLabel').textContent = isHistoryReview
+      ? 'Step 1 • Reviewing Past Phrase'
+      : "Step 1 • Today's Phrase";
+
     document.getElementById('phraseText').textContent = lesson.phrase;
     document.getElementById('meaningText').innerHTML = `<strong>What it means:</strong> ${escapeHtml(lesson.simpleMeaning)}`;
     document.getElementById('deliveryTip').innerHTML = `<strong>🎭 How to say it naturally:</strong> ${escapeHtml(lesson.deliveryTip)}`;
@@ -918,19 +1004,18 @@ Return ONLY valid JSON with this exact structure:
     document.getElementById('mustUseBadge').textContent = `🎯 Speaking Goal: Use "${targetLabel}" in your spoken reply!`;
   }
 
-  // --- GEMINI 3.8 NATIVE TTS (Exact v1beta schema + diagnostic error display) ---
-  async function playGeminiTTS(slotIndex, rate = 1.0, customText = null) {
-    if (!currentLesson) return;
-    const textMap = {
+  // --- GEMINI 3.8 NATIVE TTS ---
+  async function playGeminiTTS(slotIndex, rate = 1.0, customText = null, customStatusElId = 'ttsStatus') {
+    const textMap = currentLesson ? {
       1: currentLesson.example1,
       2: currentLesson.example2,
       3: currentLesson.roleplayQuestion
-    };
+    } : {};
     const textToSpeak = customText || textMap[slotIndex];
     if (!textToSpeak) return;
 
-    const statusEl = document.getElementById('ttsStatus');
-    const cacheKey = customText ? 'upgrade' : `slot_${slotIndex}`;
+    const statusEl = document.getElementById(customStatusElId) || document.getElementById('ttsStatus');
+    const cacheKey = customText ? `custom_${customText}` : `slot_${slotIndex}`;
 
     if (activeAudioEl) {
       activeAudioEl.pause();
@@ -946,6 +1031,7 @@ Return ONLY valid JSON with this exact structure:
     const cfg = getDayConfig(dayNum);
     const chosenVoice = (state.preferredVoice && state.preferredVoice !== 'auto') ? state.preferredVoice : cfg.voiceName;
 
+    statusEl.style.color = 'var(--text-muted)';
     statusEl.innerHTML = `<span class="loader"></span> Generating Gemini AI voice (${chosenVoice})...`;
 
     const ttsModels = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
@@ -955,7 +1041,6 @@ Return ONLY valid JSON with this exact structure:
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
 
-        // Official Gemini 3.8 TTS generateContent schema: speech_metadata on part + speech_config.voice_config.voice
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -995,7 +1080,7 @@ Return ONLY valid JSON with this exact structure:
         const audioUrl = base64AudioToBlobUrl(inlineData.data, inlineData.mimeType || 'audio/wav');
         ttsAudioCache[cacheKey] = audioUrl;
         statusEl.style.color = 'var(--success)';
-        statusEl.textContent = `✅ Playing Gemini AI voice (${chosenVoice} • ${ttsModel})`;
+        statusEl.textContent = `✅ Playing Gemini AI voice (${chosenVoice})`;
         playAudioUrl(audioUrl, rate);
         return;
       } catch (err) {
@@ -1005,7 +1090,7 @@ Return ONLY valid JSON with this exact structure:
 
     console.warn('Gemini TTS error:', lastErr);
     statusEl.style.color = 'var(--danger)';
-    statusEl.textContent = `⚠️ Gemini TTS error (${lastErr?.message || 'Unknown'}). Playing browser backup voice.`;
+    statusEl.textContent = `⚠️ Gemini TTS unavailable (${lastErr?.message || 'network'}). Using browser backup voice.`;
     speakBrowserFallback(textToSpeak, rate);
   }
 
@@ -1191,28 +1276,119 @@ Analyze the user's spoken audio and return ONLY valid JSON with this exact struc
     document.getElementById('streakSavedMsg').textContent = '';
   }
 
-  // --- COMPLETE DAY, STREAK & VAULT ---
+  // --- COMPLETE DAY, STREAK & HISTORY ---
   function completeToday() {
     const today = getTodayStr();
+    const dayNum = getActiveDayNum();
+    const cfg = getDayConfig(dayNum);
+
+    if (currentLesson && !currentLesson.phrase.startsWith('Weekend Combo:')) {
+      const existingIdx = state.learnedPhrases.findIndex(p => p.phrase === currentLesson.phrase);
+      const entry = {
+        phrase: currentLesson.phrase,
+        meaning: currentLesson.simpleMeaning,
+        date: today,
+        vibe: cfg.bannerClass === 'sarcasm' ? 'sarcasm' : 'presenter',
+        lessonSnapshot: currentLesson
+      };
+      if (existingIdx === -1) {
+        state.learnedPhrases.push(entry);
+      } else {
+        state.learnedPhrases[existingIdx] = entry;
+      }
+    }
+
     if (state.lastCompletedDate !== today) {
       state.streak += 1;
       state.lastCompletedDate = today;
-
-      if (currentLesson && !currentLesson.phrase.startsWith('Weekend Combo:')) {
-        const exists = state.learnedPhrases.some(p => p.phrase === currentLesson.phrase);
-        if (!exists) {
-          state.learnedPhrases.push({
-            phrase: currentLesson.phrase,
-            meaning: currentLesson.simpleMeaning,
-            date: today
-          });
-        }
-      }
       saveState();
-      document.getElementById('streakSavedMsg').textContent = `🔥 Awesome! Streak is now ${state.streak} days. Phrase saved for weekend revision!`;
+      document.getElementById('streakSavedMsg').textContent = `🔥 Awesome! Streak is now ${state.streak} days. Phrase saved to your History!`;
+    } else {
+      saveState();
+      document.getElementById('streakSavedMsg').textContent = '✅ Phrase saved to your History!';
     }
   }
 
+  // --- HISTORY TAB LOGIC ---
+  function setHistoryFilter(filter) {
+    activeHistoryFilter = filter;
+    document.querySelectorAll('.filter-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === filter);
+    });
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const listEl = document.getElementById('historyList');
+    const search = (document.getElementById('historySearchInput').value || '').toLowerCase().trim();
+
+    if (state.learnedPhrases.length === 0) {
+      listEl.innerHTML = '<p style="color:var(--text-muted);">No learned phrases yet. Complete your first daily session and click <strong>"Complete Today & Claim +1 Day Streak"</strong> to build your library!</p>';
+      return;
+    }
+
+    // Show newest first
+    const items = state.learnedPhrases
+      .map((item, idx) => ({ ...item, originalIdx: idx }))
+      .reverse()
+      .filter(item => {
+        const vibe = item.vibe || 'presenter';
+        if (activeHistoryFilter !== 'all' && vibe !== activeHistoryFilter) return false;
+        if (!search) return true;
+        return (
+          item.phrase.toLowerCase().includes(search) ||
+          (item.meaning || '').toLowerCase().includes(search)
+        );
+      });
+
+    if (items.length === 0) {
+      listEl.innerHTML = '<p style="color:var(--text-muted);">No matching phrases found.</p>';
+      return;
+    }
+
+    listEl.innerHTML = items.map(item => {
+      const vibe = item.vibe || 'presenter';
+      const badgeHtml = vibe === 'sarcasm'
+        ? '<span class="vibe-tag sarcasm">😏 Sarcasm / Humor</span>'
+        : '<span class="vibe-tag presenter">🎙️ Presenter</span>';
+
+      return `
+        <div class="vault-item">
+          <small>Learned on ${escapeHtml(item.date)} ${badgeHtml}</small>
+          <div style="font-size:1.08rem; font-weight:700; color:var(--text); margin:4px 0;">"${escapeHtml(item.phrase)}"</div>
+          <p style="margin:0 0 10px; font-size:0.9rem; color:var(--text-muted);">${escapeHtml(item.meaning)}</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-soft" style="padding:6px 11px; font-size:0.82rem;" onclick="listenHistoryItem(${item.originalIdx})">🔊 Listen</button>
+            <button class="btn btn-primary" style="padding:6px 11px; font-size:0.82rem;" onclick="practiceHistoryItem(${item.originalIdx})">🎯 Practice Now</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function listenHistoryItem(idx) {
+    const item = state.learnedPhrases[idx];
+    if (!item) return;
+    const text = item.lessonSnapshot?.example2 || item.phrase;
+    playGeminiTTS(0, 1.0, text, 'historyStatusMsg');
+  }
+
+  function practiceHistoryItem(idx) {
+    const item = state.learnedPhrases[idx];
+    if (!item) return;
+    closeModal('historyModal');
+    ttsAudioCache = {};
+    document.getElementById('feedbackCard').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (item.lessonSnapshot) {
+      renderLesson(item.lessonSnapshot, true);
+    } else {
+      generateLesson(true, item.phrase);
+    }
+  }
+
+  // --- VAULT ---
   function saveToVault() {
     if (!currentLesson || !lastFeedback) return;
     state.vault.unshift({
@@ -1247,6 +1423,11 @@ Analyze the user's spoken audio and return ONLY valid JSON with this exact struc
       document.getElementById('apiTestResult').textContent = '';
     }
     if (id === 'vaultModal') renderVault();
+    if (id === 'historyModal') {
+      document.getElementById('historySearchInput').value = '';
+      document.getElementById('historyStatusMsg').textContent = '';
+      renderHistory();
+    }
     document.getElementById(id).classList.add('open');
   }
 
